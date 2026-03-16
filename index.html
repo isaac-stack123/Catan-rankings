@@ -267,12 +267,16 @@
 }
 
 /* Dark/light mode */
-body.light-mode {
-  --bg: #f5f0e8; --surface: #ffffff; --surface2: #f0ead8;
-  --border: rgba(160,110,20,0.18); --border2: rgba(160,110,20,0.35);
-  --text: #2a1f0a; --text-dim: #6b4f20; --text-muted: #9c7a40;
+body.dark-mode {
+  --bg: #0d0d0d;
+  --surface: #1a1a1a;
+  --surface2: #222222;
+  --border: rgba(255,255,255,0.12);
+  --border2: rgba(255,255,255,0.25);
+  --text: #f0f0f0;
+  --text-dim: #b0b0b0;
+  --text-muted: #707070;
 }
-body.light-mode #catan-bg { opacity: 0.15; }
 
 /* Theme toggle button */
 #theme-toggle {
@@ -1125,14 +1129,13 @@ function launchConfetti() {
 
 // ===================== DARK / LIGHT MODE =====================
 function toggleTheme() {
-  const isLight = document.body.classList.toggle('light-mode');
-  document.getElementById('theme-toggle').textContent = isLight ? '🌕' : '🌙';
-  localStorage.setItem('catan_theme', isLight ? 'light' : 'dark');
+  const isDark = document.body.classList.toggle('dark-mode');
+  document.getElementById('theme-toggle').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('catan_theme', isDark ? 'dark' : 'light');
 }
-// Load saved theme
-if (localStorage.getItem('catan_theme') === 'light') {
-  document.body.classList.add('light-mode');
-  document.getElementById('theme-toggle').textContent = '🌕';
+if (localStorage.getItem('catan_theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  document.getElementById('theme-toggle').textContent = '☀️';
 }
 
 // ===================== NEMESIS & STREAK HELPERS =====================
