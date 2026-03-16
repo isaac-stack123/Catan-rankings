@@ -1243,22 +1243,30 @@ function getStreak(pHist) {
 (function() {
   const wheat = document.createElement('div');
   wheat.textContent = '🌾';
-  wheat.style.cssText = 'position:fixed;font-size:20px;pointer-events:none;z-index:9998;transition:left 2.0s ease,top 2.0s ease;transform:translate(-50%,-50%);';
+  wheat.style.cssText = 'position:fixed;font-size:20px;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);';
   document.body.appendChild(wheat);
 
-  let mouseX = -100, mouseY = -100;
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let wheatX = mouseX;
+  let wheatY = mouseY;
+
   document.addEventListener('mousemove', e => {
     mouseX = e.clientX;
     mouseY = e.clientY;
   });
 
   function follow() {
-    wheat.style.left = mouseX + 'px';
-    wheat.style.top = mouseY + 'px';
+    wheatX += (mouseX - wheatX) * 0.03;
+    wheatY += (mouseY - wheatY) * 0.03;
+    wheat.style.left = wheatX + 'px';
+    wheat.style.top = wheatY + 'px';
     requestAnimationFrame(follow);
   }
   follow();
 })();
+
+ 
  
 
 </script>
