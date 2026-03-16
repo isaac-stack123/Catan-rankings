@@ -1658,7 +1658,32 @@ function getStreak(pHist) {
   sheep.style.top = y + 'px';
   animate();
 })();
- 
+
+ // ===================== WHEAT BUCKET & FEEDING =====================
+(function() {
+  // Create wheat bucket
+  const bucket = document.createElement('div');
+  bucket.id = 'wheat-bucket';
+  bucket.innerHTML = '🌾';
+  bucket.title = 'Grab wheat to feed the sheep!';
+  Object.assign(bucket.style, {
+    position: 'fixed',
+    bottom: '5rem',
+    right: '1.5rem',
+    fontSize: '32px',
+    cursor: 'grab',
+    zIndex: '200',
+    userSelect: 'none',
+    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))',
+    transition: 'transform 0.15s',
+  });
+  document.body.appendChild(bucket);
+
+  // Wheat count badge
+  const badge = document.createElement('div');
+  badge.id = 'wheat-badge';
+  badge.textContent = '5';
+  Object.assign(badge.style,
 </script>
 </body>
 </html>
