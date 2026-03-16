@@ -807,6 +807,12 @@ function renderHistory() {
 }
 
 async function deleteGame(id) {
+  const code = prompt('Enter the deletion code to delete this game:');
+  if (code === null) return;
+  if (code !== 'isaaciscatanlord') {
+    alert('Incorrect code. Game not deleted.');
+    return;
+  }
   try {
     await fetch('/api/games?id=' + id, { method: 'DELETE' });
     games = games.filter(g => g.id !== id);
