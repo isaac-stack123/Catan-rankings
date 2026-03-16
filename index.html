@@ -318,8 +318,6 @@ body.dark-mode .stat-value { color: #f0f0f0; }
 body.dark-mode .elo-info { background: #2a2a2a; border-color: rgba(255,255,255,0.15); color: #cccccc; }
 body.dark-mode .elo-info strong { color: #f0f0f0; }
 
- <div style="background:rgba(212,160,60,0.08);border:1px solid var(--border);
- font-size:13px;color:var(--text-dim);">
 
 /* Theme toggle button */
 #theme-toggle {
@@ -736,10 +734,6 @@ function renderStats() {
       <div class="stat-card"><div class="stat-label">Avg VP</div><div class="stat-value">${avgVP}</div></div>
       <div class="stat-card"><div class="stat-label">Highest VP</div><div class="stat-value">${highVP}</div></div>
     </div>
-    ${topWinner ? `<div style="background:rgba(212,160,60,0.08);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);">
-      <span style="font-size:18px;">👑</span>
-      <span>Most wins: <strong style="color:var(--gold-light);">${topWinner}</strong> with <strong style="color:#6ecf8e;">${(pm[topWinner]||{wins:0}).wins} wins</strong> from ${(pm[topWinner]||{games:0}).games} games</span>
-    </div>` : ''}
     <div class="elo-info">
       <strong>ELO rating system:</strong> Ratings start at <strong>1000</strong>. Each game adjusts ratings based on expected vs actual finish — beating a higher-rated player earns more points. Tiers: Brigand → Settler → Trader → Merchant → Knight → Warlord → <strong>Lord of Catan</strong>.
     </div>
