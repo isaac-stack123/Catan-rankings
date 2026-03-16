@@ -1234,6 +1234,27 @@ function getStreak(pHist) {
   animate();
 })();
  
+ // ===================== WHEAT CURSOR =====================
+(function() {
+  const wheat = document.createElement('div');
+  wheat.textContent = '🌾';
+  wheat.style.cssText = 'position:fixed;font-size:20px;pointer-events:none;z-index:9998;transition:left 0.15s ease,top 0.15s ease;transform:translate(-50%,-50%);';
+  document.body.appendChild(wheat);
+
+  let mouseX = -100, mouseY = -100;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function follow() {
+    wheat.style.left = mouseX + 'px';
+    wheat.style.top = mouseY + 'px';
+    requestAnimationFrame(follow);
+  }
+  follow();
+})();
+ 
 
 </script>
 </body>
