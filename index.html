@@ -265,6 +265,9 @@
   <g transform="translate(1070,135)"><rect x="0" y="10" width="44" height="32" fill="#e67e22" stroke="#f09a42" stroke-width="1.5" rx="2"/><rect x="0" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/><rect x="32" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/><rect x="18" y="16" width="8" height="26" fill="#a04800"/></g>
   <!-- Robber -->
   <g transform="translate(682,440)"><ellipse cx="18" cy="34" rx="12" ry="10" fill="#1a1a1a"/><ellipse cx="18" cy="20" rx="10" ry="12" fill="#1a1a1a"/><polygon points="8,14 18,2 28,14" fill="#2a2a2a"/><ellipse cx="18" cy="20" rx="7" ry="8" fill="#2a2a2a"/><circle cx="14" cy="18" r="2" fill="#e0c060"/><circle cx="22" cy="18" r="2" fill="#e0c060"/><circle cx="14" cy="18" r="1" fill="#111"/><circle cx="22" cy="18" r="1" fill="#111"/></g>
+  <!-- Dice -->
+  <g transform="translate(760,340)"><rect width="44" height="44" rx="6" fill="#f5ead4" stroke="#c8b890" stroke-width="1.5"/><circle cx="10" cy="10" r="4" fill="#1a1208"/><circle cx="22" cy="10" r="4" fill="#1a1208"/><circle cx="34" cy="10" r="4" fill="#1a1208"/><circle cx="10" cy="22" r="4" fill="#1a1208"/><circle cx="22" cy="22" r="4" fill="#1a1208"/><circle cx="34" cy="22" r="4" fill="#1a1208"/></g>
+  <g transform="translate(820,340)"><rect width="44" height="44" rx="6" fill="#f5ead4" stroke="#c8b890" stroke-width="1.5"/><circle cx="10" cy="10" r="4" fill="#1a1208"/><circle cx="34" cy="10" r="4" fill="#1a1208"/><circle cx="22" cy="22" r="4" fill="#1a1208"/><circle cx="10" cy="34" r="4" fill="#1a1208"/><circle cx="34" cy="34" r="4" fill="#1a1208"/></g>
   <!-- Number tokens -->
   <circle cx="330" cy="120" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="330" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#8b1a0e" font-family="serif">8</text>
   <circle cx="520" cy="80"  r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="520" y="86"  text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">6</text>
@@ -338,7 +341,7 @@
         <span class="label">Date</span>
         <input type="text" id="game-date" style="width:160px;" placeholder="e.g. Mar 15, 2026" />
         <span class="label" style="margin-left:8px;">Notes</span>
-      
+        <input type="text" id="game-notes" placeholder="Optional notes" style="flex:1;" />
       </div>
     </div>
     <button class="btn btn-gold" onclick="logGame()" style="width:100%;height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;">Log game</button>
@@ -683,202 +686,45 @@ if(localStorage.getItem('catan_theme')==='light'){document.body.classList.add('l
 })();
 
 // ===================== WHEAT BUCKET & FEEDING =====================
-(function() {
-  // Create wheat bucket
-  const bucket = document.createElement('div');
-  bucket.id = 'wheat-bucket';
-  bucket.innerHTML = '🌾';
-  bucket.title = 'Grab wheat to feed the sheep!';
-  Object.assign(bucket.style, {
-    position: 'fixed',
-    bottom: '5rem',
-    right: '1.5rem',
-    fontSize: '32px',
-    cursor: 'grab',
-    zIndex: '200',
-    userSelect: 'none',
-    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))',
-    transition: 'transform 0.15s',
+(function(){
+  const wrap=document.getElementById('wheat-bucket-wrap'),badge=document.getElementById('wheat-badge');
+  let wheatCount=5,sheepSize=28;
+  function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
+  wrap.addEventListener('click',e=>{
+    if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
+    spawnWheat(e.clientX,e.clientY);
   });
-  document.body.appendChild(bucket);
-
-  // Wheat count badge
-  const badge = document.createElement('div');
-  badge.id = 'wheat-badge';
-  badge.textContent = '5';
-  Object.assign(badge.style, {
-    position: 'absolute',
-    top: '-6px',
-    right: '-6px',
-    background: '#d4a03c',
-    color: '#1a1208',
-    borderRadius: '50%',
-    width: '20px',
-    height: '20px',
-    fontSize: '11px',
-    fontWeight: '700',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif",
-    pointerEvents: 'none',
-  });
-  bucket.style.position = 'fixed';
-  bucket.appendChild(badge);
-
-  let wheatCount = 5;
-  let sheepSize = 28;
-  let dragging = null;
-
-  function updateBadge() {
-    badge.textContent = wheatCount;
-    badge.style.background = wheatCount > 0 ? '#d4a03c' : '#6b5c42';
+  function spawnWheat(sx,sy){
+    wheatCount--;updateBadge();
+    const w=document.createElement('div');w.textContent='🌾';
+    Object.assign(w.style,{position:'fixed',left:sx-16+'px',top:sy-16+'px',fontSize:'26px',cursor:'grabbing',zIndex:'300',userSelect:'none',pointerEvents:'auto',filter:'drop-shadow(0 2px 8px rgba(212,160,60,0.8))'});
+    document.body.appendChild(w);let eaten=false;
+    function mv(cx,cy){w.style.left=cx-16+'px';w.style.top=cy-16+'px';if(!eaten)check(cx,cy,w,()=>{eaten=true;});}
+    function rel(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);if(!eaten&&document.body.contains(w)){w.style.transition='top 0.4s ease-in,opacity 0.4s';w.style.top=(parseFloat(w.style.top)+80)+'px';w.style.opacity='0';setTimeout(()=>{if(document.body.contains(w))w.remove();wheatCount++;updateBadge();},420);}}
+    function mm(e){mv(e.clientX,e.clientY);}function mu(){rel();}
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+    function tm(e){mv(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();}
+    function te(){w.removeEventListener('touchmove',tm);w.removeEventListener('touchend',te);if(!eaten&&document.body.contains(w)){w.style.transition='top 0.4s ease-in,opacity 0.4s';w.style.top=(parseFloat(w.style.top)+80)+'px';w.style.opacity='0';setTimeout(()=>{if(document.body.contains(w))w.remove();wheatCount++;updateBadge();},420);}}
+    w.addEventListener('touchmove',tm,{passive:false});w.addEventListener('touchend',te);
   }
-
-  // Hover effect
-  bucket.addEventListener('mouseenter', () => { bucket.style.transform = 'scale(1.2)'; });
-  bucket.addEventListener('mouseleave', () => { if (!dragging) bucket.style.transform = 'scale(1)'; });
-
-  // Click bucket to grab a wheat
-  bucket.addEventListener('click', (e) => {
-    if (wheatCount <= 0) {
-      // Shake
-      bucket.style.transform = 'translateX(-6px)';
-      setTimeout(() => bucket.style.transform = 'translateX(6px)', 80);
-      setTimeout(() => bucket.style.transform = 'scale(1)', 160);
-      return;
-    }
-    // Spawn a draggable wheat piece at click position
-    spawnWheat(e.clientX, e.clientY);
-  });
-
-  function spawnWheat(startX, startY) {
-    wheatCount--;
-    updateBadge();
-
-    const w = document.createElement('div');
-    w.textContent = '🌾';
-    Object.assign(w.style, {
-      position: 'fixed',
-      left: startX - 16 + 'px',
-      top: startY - 16 + 'px',
-      fontSize: '24px',
-      cursor: 'grabbing',
-      zIndex: '300',
-      userSelect: 'none',
-      pointerEvents: 'auto',
-      filter: 'drop-shadow(0 2px 6px rgba(212,160,60,0.6))',
-      transition: 'transform 0.1s',
-    });
-    document.body.appendChild(w);
-
-    let ox = 0, oy = 0;
-
-    function onMouseMove(e) {
-      w.style.left = e.clientX - 16 + 'px';
-      w.style.top = e.clientY - 16 + 'px';
-      checkSheepCollision(e.clientX, e.clientY, w);
-    }
-
-    function onMouseUp() {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      // If not eaten, fall and fade
-      if (document.body.contains(w)) {
-        w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
-        w.style.top = (parseFloat(w.style.top) + 80) + 'px';
-        w.style.opacity = '0';
-        setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 420);
-      }
-    }
-
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-
-    // Also support touch
-    function onTouchMove(e) {
-      const t = e.touches[0];
-      w.style.left = t.clientX - 16 + 'px';
-      w.style.top = t.clientY - 16 + 'px';
-      checkSheepCollision(t.clientX, t.clientY, w);
-      e.preventDefault();
-    }
-    function onTouchEnd() {
-      w.removeEventListener('touchmove', onTouchMove);
-      w.removeEventListener('touchend', onTouchEnd);
-      if (document.body.contains(w)) {
-        w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
-        w.style.top = (parseFloat(w.style.top) + 80) + 'px';
-        w.style.opacity = '0';
-        setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 420);
-      }
-    }
-    w.addEventListener('touchmove', onTouchMove, { passive: false });
-    w.addEventListener('touchend', onTouchEnd);
-  }
-
-  function checkSheepCollision(mx, my, wheatEl) {
-    const sheep = document.getElementById('bouncy-sheep');
-    if (!sheep) return;
-    const sr = sheep.getBoundingClientRect();
-    const sheepCX = sr.left + sr.width / 2;
-    const sheepCY = sr.top + sr.height / 2;
-    const dist = Math.hypot(mx - sheepCX, my - sheepCY);
-
-    if (dist < 48) {
-      // Sheep eats the wheat!
-      wheatEl.remove();
-      sheepSize = Math.min(sheepSize + 8, 90);
-      sheep.style.fontSize = sheepSize + 'px';
-      sheep.style.transition = 'font-size 0.25s cubic-bezier(0.34,1.56,0.64,1), transform 0.1s';
-
-      // Flash effect
-      sheep.style.filter = 'drop-shadow(0 0 12px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
-      setTimeout(() => { sheep.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))'; }, 400);
-
-      // Bounce the sheep
-      sheep.style.transform = 'scale(1.4)';
-      setTimeout(() => { sheep.style.transform = ''; }, 200);
-
-      // Spawn a floating +🌾 popup
-      showFeedPopup(mx, my);
-
-      // Refill bucket slowly — every 3 feeds you get 1 back
-      if (sheepSize % 24 === 4) { wheatCount++; updateBadge(); }
+  function check(mx,my,we,onEat){
+    const sheep=document.getElementById('bouncy-sheep');if(!sheep)return;
+    const sr=sheep.getBoundingClientRect(),dist=Math.hypot(mx-(sr.left+sr.width/2),my-(sr.top+sr.height/2));
+    if(dist<52){
+      onEat();we.remove();sheepSize=Math.min(sheepSize+8,96);sheep.style.fontSize=sheepSize+'px';
+      sheep.style.filter='drop-shadow(0 0 16px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
+      setTimeout(()=>{sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';},500);
+      chonk(mx,my);
     }
   }
-
-  function showFeedPopup(x, y) {
-    const pop = document.createElement('div');
-    pop.textContent = '😋 +chonk';
-    Object.assign(pop.style, {
-      position: 'fixed',
-      left: x + 'px',
-      top: y - 10 + 'px',
-      fontSize: '13px',
-      fontWeight: '700',
-      color: '#f0c96a',
-      fontFamily: "'DM Sans', sans-serif",
-      pointerEvents: 'none',
-      zIndex: '400',
-      textShadow: '0 1px 4px rgba(0,0,0,0.6)',
-      transition: 'top 0.8s ease-out, opacity 0.8s ease-out',
-    });
-    document.body.appendChild(pop);
-    requestAnimationFrame(() => {
-      pop.style.top = y - 60 + 'px';
-      pop.style.opacity = '0';
-    });
-    setTimeout(() => pop.remove(), 850);
+  function chonk(x,y){
+    const msgs=['chonk','CHONK','chonk!!','mega chonk','chonky boi','omnomnom','so fat','absolute unit'];
+    const pop=document.createElement('div');pop.textContent='🐑 '+msgs[Math.floor(Math.random()*msgs.length)];
+    Object.assign(pop.style,{position:'fixed',left:x+'px',top:y-10+'px',fontSize:'15px',fontWeight:'800',color:'#f0c96a',fontFamily:"'DM Sans',sans-serif",pointerEvents:'none',zIndex:'400',textShadow:'0 1px 6px rgba(0,0,0,0.7)',transition:'top 0.9s ease-out,opacity 0.9s ease-out',letterSpacing:'0.04em'});
+    document.body.appendChild(pop);requestAnimationFrame(()=>{pop.style.top=y-70+'px';pop.style.opacity='0';});setTimeout(()=>pop.remove(),950);
   }
-
-  // Refill bucket every 20 seconds up to max 5
-  setInterval(() => {
-    if (wheatCount < 5) { wheatCount++; updateBadge(); }
-  }, 20000);
-
+  setInterval(()=>{if(wheatCount<5){wheatCount++;updateBadge();}},18000);
 })();
- 
 </script>
 </body>
 </html>
