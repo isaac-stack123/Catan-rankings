@@ -860,13 +860,13 @@ function renderProfile() {
 
   el.innerHTML = `
     <div class="card" style="margin-bottom:1rem;">
-      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:1rem;">
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:1rem;position:relative;">
         <div style="width:48px;height:48px;border-radius:50%;background:${getPlayerColor(name)};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#1a1208;">${name[0].toUpperCase()}</div>
         <div>
           <div style="font-size:18px;font-weight:500;color:var(--text);">${name}</div>
           <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.name}</span>
         </div>
-         <div style="margin-left:auto;text-align:right;min-width:80px;">
+         <div style="position:absolute;top:0;right:0;text-align:right;">
           <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div>
           <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">ELO Rating</div>
         </div>
