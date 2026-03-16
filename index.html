@@ -284,12 +284,24 @@ body.light-mode #catan-bg { opacity: 0.15; }
 
 /* Confetti canvas */
 #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+/* Bouncing sheep */
+#bouncy-sheep {
+  position: fixed;
+  font-size: 28px;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.1s;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
  
 </style>
 </head>
 <body>
 
  <canvas id="confetti-canvas"></canvas>
+
+ <div id="bouncy-sheep">🐑</div>
 <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
 
  <!-- SPLASH SCREEN -->
@@ -1587,6 +1599,37 @@ function getStreak(pHist) {
   }
   return { count, type };
 }
+// ===================== BOUNCY SHEEP =====================
+(function() {
+  const sheep = document.getElementById('bouncy-sheep');
+  let x = Math.random() * (window.innerWidth - 50);
+  let y = Math.random() * (window.innerHeight - 50);
+  let vx = 0.6 + Math.random() * 0.4;
+  let vy = 0.5 + Math.random() * 0.4;
+  let facingRight = true;
+
+  function animate() {
+    x += vx;
+    y += vy;
+
+    if (x <= 0 || x >= window.innerWidth - 40) {
+      vx *= -1;
+      facingRight = vx > 0;
+      sheep.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+    }
+    if (y <= 0 || y >= window.innerHeight - 40) {
+      vy *= -1;
+    }
+
+    sheep.style.left = x + 'px';
+    sheep.style.top = y + 'px';
+    requestAnimationFrame(animate);
+  }
+
+  sheep.style.left = x + 'px';
+  sheep.style.top = y + 'px';
+  animate();
+})();
  
 </script>
 </body>
