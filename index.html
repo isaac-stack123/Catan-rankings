@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Catan Leaderboard 2025/2026</title>
+<title>Catan Rankings 25/26</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -790,7 +790,7 @@ body.light-mode #catan-bg { opacity: 0.15; }
 
   <header>
     <div class="header-eyebrow">Season tracker</div>
-    <h1>Catan Leaderboard <span>2025/2026</span></h1>
+    <h1>Catan Rankings <span>25/26</span></h1>
     <div class="header-sub">Track wins, VP totals, and standings across all your games</div>
   </header>
 
@@ -798,7 +798,7 @@ body.light-mode #catan-bg { opacity: 0.15; }
     <button class="tab active" onclick="switchTab('log')">Log game</button>
     <button class="tab" onclick="switchTab('stats')">Leaderboard</button>
     <button class="tab" onclick="switchTab('history')">History</button>
-    <button class="tab" onclick="switchTab('chart')">ELO Chart</button>
+    <button class="tab" onclick="switchTab('chart')">ELO</button>
     <button class="tab" onclick="switchTab('profile')">Profile</button>
   </div>
 
@@ -822,8 +822,7 @@ body.light-mode #catan-bg { opacity: 0.15; }
       <div class="row">
         <span class="label">Date</span>
         <input type="text" id="game-date" style="width:160px;" placeholder="e.g. Mar 15, 2026" />
-        <span class="label" style="margin-left:8px;">Notes</span>
-        <input type="text" id="game-notes" placeholder="Optional notes" style="flex:1;" />
+    
       </div>
     </div>
 
@@ -1064,7 +1063,7 @@ async function logGame() {
   if (!currentEntries.find(e => e.place === 1)) { msg.className='msg error'; msg.textContent='Someone must be in 1st place.'; return; }
   const dateVal = document.getElementById('game-date').value.trim()
     || new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  const notes = document.getElementById('game-notes').value.trim();
+  const notes = '';
   const game = { id: Date.now(), date: dateVal, notes, players: currentEntries.map(e => ({...e})) };
 
   msg.className = 'msg'; msg.textContent = 'Saving...';
