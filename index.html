@@ -309,6 +309,8 @@ body.dark-mode .btn-gold:hover {
   border: none !important;
   text-decoration: underline;
 }
+body.dark-mode .result-pill { color: #cccccc; border-color: rgba(255,255,255,0.2); background: #333333; }
+body.dark-mode .game-date { color: #f0f0f0; }
 
 /* Theme toggle button */
 #theme-toggle {
@@ -1238,7 +1240,7 @@ function getStreak(pHist) {
 (function() {
   const wheat = document.createElement('div');
   wheat.textContent = '🌾';
-  wheat.style.cssText = 'position:fixed;font-size:20px;pointer-events:none;z-index:9998;transition:left 0.15s ease,top 0.15s ease;transform:translate(-50%,-50%);';
+  wheat.style.cssText = 'position:fixed;font-size:20px;pointer-events:none;z-index:9998;transition:left 2.0s ease,top 2.0s ease;transform:translate(-50%,-50%);';
   document.body.appendChild(wheat);
 
   let mouseX = -100, mouseY = -100;
