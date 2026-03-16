@@ -9,7 +9,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-  --bg: #f2ece0;
+  --bg: #f0e9d8;
   --surface: #faf7f0;
   --surface2: #ede8db;
   --border: rgba(0,0,0,0.15);
@@ -77,24 +77,24 @@
   }
 
   /* Tabs */
-  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: var(--surface); border-radius: var(--radius); padding: 4px; border: 1px solid var(--border); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: transparent; border-radius: var(--radius); padding: 4px; border: none; }
  
-  .tab {
-  flex: 1; height: 36px; border: 1px solid transparent; background: transparent;
+.tab {
+  flex: 1; height: 36px; border: none; background: transparent;
   color: var(--text-dim); font-family: 'Georgia', serif; font-size: 14px;
   cursor: pointer; border-radius: 7px; font-weight: 500; transition: all 0.15s;
 }
-  .tab:hover { color: var(--text); background: var(--surface2); }
-  .tab.active { background: #1a1208; color: #f2ece0; border-color: #1a1208; }
+.tab:hover { color: var(--text); background: rgba(0,0,0,0.05); }
+.tab.active { background: transparent; color: #1a1208; font-weight: 700; border-bottom: 2px solid #1a1208; border-radius: 0; }
  
   /* Section card */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-  }
+  background: var(--surface);
+  border: 1.5px solid rgba(0,0,0,0.25);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
   .card-title {
     font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--gold); font-weight: 500; margin-bottom: 1rem;
@@ -103,8 +103,8 @@
   /* Form elements */
  input[type=text], input[type=number], select {
   height: 38px;
-  background: #faf7f0;
-  border: 1px solid rgba(0,0,0,0.4);
+  background: #ffffff;
+  border: 1.5px solid rgba(0,0,0,0.35);
   border-radius: var(--radius);
   color: var(--text);
   font-family: 'Georgia', serif;
@@ -114,7 +114,7 @@
   transition: border-color 0.15s;
 }
  
-  input[type=text]:focus, input[type=number]:focus, select:focus { border-color: var(--gold); }
+  input[type=text]:focus, input[type=number]:focus, select:focus { border-color: #1a1208; }
   input::placeholder { color: var(--text-muted); }
   select option { background: var(--surface2); }
 
@@ -123,12 +123,13 @@
 
   /* Buttons */
   .btn {
-    height: 38px; padding: 0 16px;
-    border-radius: var(--radius); border: 1px solid var(--border2);
-    background: transparent; color: var(--text);
-    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
-    cursor: pointer; white-space: nowrap; transition: all 0.15s;
-  }
+  height: 38px; padding: 0 16px;
+  border-radius: var(--radius); border: 1.5px solid rgba(0,0,0,0.35);
+  background: #ffffff; color: var(--text);
+  font-family: 'Georgia', serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s;
+}
+.btn:hover { background: #f0e9d8; border-color: rgba(0,0,0,0.6); }
   .btn:hover { background: var(--surface2); border-color: var(--gold); }
   .btn:active { transform: scale(0.97); }
   .btn-gold { background: #1a1208; color: #f2ece0; border-color: #1a1208; font-weight: 700; }
@@ -153,7 +154,7 @@
 
   /* Stats grid */
   .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
-  .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .stat-card { background: #ffffff; border: 1.5px solid rgba(0,0,0,0.2); border-radius: var(--radius); padding: 14px; }
   .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 4px; }
   .stat-value { font-size: 26px; font-weight: 700; color: #1a1208; font-family: 'Georgia', serif; }
 
