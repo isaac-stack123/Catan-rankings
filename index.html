@@ -19,7 +19,7 @@
   --gold-dim: rgba(120,90,20,0.1);
   --text: #1a1208;
   --text-dim: #4a3a20;
-  --text-muted: #7a6a50;
+  --text-muted: #555555;
   --red: #c0392b;
   --green: #27613a;
   --radius: 10px;
@@ -274,7 +274,7 @@ body.dark-mode {
   --border: rgba(255,255,255,0.15);
   --border2: rgba(255,255,255,0.3);
   --text: #f0f0f0;
-  --text-dim: #b0b0b0;
+  --text-dim: #444444;
   --text-muted: #808080;
 }
  body.dark-mode .tab.active {
@@ -295,6 +295,15 @@ body.dark-mode select {
   background: #2a2a2a;
   border-color: rgba(255,255,255,0.3);
   color: #f0f0f0;
+}
+ body.dark-mode .btn-gold {
+  background: transparent;
+  border: none;
+  color: #f0f0f0;
+}
+body.dark-mode .btn-gold:hover {
+  background: transparent;
+  text-decoration: underline;
 }
 
 /* Theme toggle button */
