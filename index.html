@@ -1659,7 +1659,7 @@ function getStreak(pHist) {
   animate();
 })();
 
- // ===================== WHEAT BUCKET & FEEDING =====================
+// ===================== WHEAT BUCKET & FEEDING =====================
 (function() {
   // Create wheat bucket
   const bucket = document.createElement('div');
@@ -1683,7 +1683,178 @@ function getStreak(pHist) {
   const badge = document.createElement('div');
   badge.id = 'wheat-badge';
   badge.textContent = '5';
-  Object.assign(badge.style,
+  Object.assign(badge.style, {
+    position: 'absolute',
+    top: '-6px',
+    right: '-6px',
+    background: '#d4a03c',
+    color: '#1a1208',
+    borderRadius: '50%',
+    width: '20px',
+    height: '20px',
+    fontSize: '11px',
+    fontWeight: '700',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif",
+    pointerEvents: 'none',
+  });
+  bucket.style.position = 'fixed';
+  bucket.appendChild(badge);
+
+  let wheatCount = 5;
+  let sheepSize = 28;
+  let dragging = null;
+
+  function updateBadge() {
+    badge.textContent = wheatCount;
+    badge.style.background = wheatCount > 0 ? '#d4a03c' : '#6b5c42';
+  }
+
+  // Hover effect
+  bucket.addEventListener('mouseenter', () => { bucket.style.transform = 'scale(1.2)'; });
+  bucket.addEventListener('mouseleave', () => { if (!dragging) bucket.style.transform = 'scale(1)'; });
+
+  // Click bucket to grab a wheat
+  bucket.addEventListener('click', (e) => {
+    if (wheatCount <= 0) {
+      // Shake
+      bucket.style.transform = 'translateX(-6px)';
+      setTimeout(() => bucket.style.transform = 'translateX(6px)', 80);
+      setTimeout(() => bucket.style.transform = 'scale(1)', 160);
+      return;
+    }
+    // Spawn a draggable wheat piece at click position
+    spawnWheat(e.clientX, e.clientY);
+  });
+
+  function spawnWheat(startX, startY) {
+    wheatCount--;
+    updateBadge();
+
+    const w = document.createElement('div');
+    w.textContent = '🌾';
+    Object.assign(w.style, {
+      position: 'fixed',
+      left: startX - 16 + 'px',
+      top: startY - 16 + 'px',
+      fontSize: '24px',
+      cursor: 'grabbing',
+      zIndex: '300',
+      userSelect: 'none',
+      pointerEvents: 'auto',
+      filter: 'drop-shadow(0 2px 6px rgba(212,160,60,0.6))',
+      transition: 'transform 0.1s',
+    });
+    document.body.appendChild(w);
+
+    let ox = 0, oy = 0;
+
+    function onMouseMove(e) {
+      w.style.left = e.clientX - 16 + 'px';
+      w.style.top = e.clientY - 16 + 'px';
+      checkSheepCollision(e.clientX, e.clientY, w);
+    }
+
+    function onMouseUp() {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      // If not eaten, fall and fade
+      if (document.body.contains(w)) {
+        w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
+        w.style.top = (parseFloat(w.style.top) + 80) + 'px';
+        w.style.opacity = '0';
+        setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 420);
+      }
+    }
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+
+    // Also support touch
+    function onTouchMove(e) {
+      const t = e.touches[0];
+      w.style.left = t.clientX - 16 + 'px';
+      w.style.top = t.clientY - 16 + 'px';
+      checkSheepCollision(t.clientX, t.clientY, w);
+      e.preventDefault();
+    }
+    function onTouchEnd() {
+      w.removeEventListener('touchmove', onTouchMove);
+      w.removeEventListener('touchend', onTouchEnd);
+      if (document.body.contains(w)) {
+        w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
+        w.style.top = (parseFloat(w.style.top) + 80) + 'px';
+        w.style.opacity = '0';
+        setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 420);
+      }
+    }
+    w.addEventListener('touchmove', onTouchMove, { passive: false });
+    w.addEventListener('touchend', onTouchEnd);
+  }
+
+  function checkSheepCollision(mx, my, wheatEl) {
+    const sheep = document.getElementById('bouncy-sheep');
+    if (!sheep) return;
+    const sr = sheep.getBoundingClientRect();
+    const sheepCX = sr.left + sr.width / 2;
+    const sheepCY = sr.top + sr.height / 2;
+    const dist = Math.hypot(mx - sheepCX, my - sheepCY);
+
+    if (dist < 48) {
+      // Sheep eats the wheat!
+      wheatEl.remove();
+      sheepSize = Math.min(sheepSize + 8, 90);
+      sheep.style.fontSize = sheepSize + 'px';
+      sheep.style.transition = 'font-size 0.25s cubic-bezier(0.34,1.56,0.64,1), transform 0.1s';
+
+      // Flash effect
+      sheep.style.filter = 'drop-shadow(0 0 12px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
+      setTimeout(() => { sheep.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))'; }, 400);
+
+      // Bounce the sheep
+      sheep.style.transform = 'scale(1.4)';
+      setTimeout(() => { sheep.style.transform = ''; }, 200);
+
+      // Spawn a floating +🌾 popup
+      showFeedPopup(mx, my);
+
+      // Refill bucket slowly — every 3 feeds you get 1 back
+      if (sheepSize % 24 === 4) { wheatCount++; updateBadge(); }
+    }
+  }
+
+  function showFeedPopup(x, y) {
+    const pop = document.createElement('div');
+    pop.textContent = '😋 +chonk';
+    Object.assign(pop.style, {
+      position: 'fixed',
+      left: x + 'px',
+      top: y - 10 + 'px',
+      fontSize: '13px',
+      fontWeight: '700',
+      color: '#f0c96a',
+      fontFamily: "'DM Sans', sans-serif",
+      pointerEvents: 'none',
+      zIndex: '400',
+      textShadow: '0 1px 4px rgba(0,0,0,0.6)',
+      transition: 'top 0.8s ease-out, opacity 0.8s ease-out',
+    });
+    document.body.appendChild(pop);
+    requestAnimationFrame(() => {
+      pop.style.top = y - 60 + 'px';
+      pop.style.opacity = '0';
+    });
+    setTimeout(() => pop.remove(), 850);
+  }
+
+  // Refill bucket every 20 seconds up to max 5
+  setInterval(() => {
+    if (wheatCount < 5) { wheatCount++; updateBadge(); }
+  }, 20000);
+
+})();
 </script>
 </body>
 </html>
