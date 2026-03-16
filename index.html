@@ -1945,12 +1945,25 @@ function getStreak(pHist) {
     showPopup('Click the sheep! 🐑', window.innerWidth / 2, window.innerHeight / 2 - 60);
   });
 
-  // Move held wheat with cursor
+ // Smooth wheat following cursor
+  let mouseX = 0, mouseY = 0;
+  let wheatLerpX = 0, wheatLerpY = 0;
+
   document.addEventListener('mousemove', (e) => {
-    if (!heldWheat) return;
-    heldWheat.style.left = e.clientX + 'px';
-    heldWheat.style.top = e.clientY + 'px';
+    mouseX = e.clientX;
+    mouseY = e.clientY;
   });
+
+  function lerpWheat() {
+    if (heldWheat) {
+      wheatLerpX += (mouseX - wheatLerpX) * 0.18;
+      wheatLerpY += (mouseY - wheatLerpY) * 0.18;
+      heldWheat.style.left = wheatLerpX + 'px';
+      heldWheat.style.top = wheatLerpY + 'px';
+    }
+    requestAnimationFrame(lerpWheat);
+  }
+  lerpWheat();
 
   // Click to feed or miss
   document.addEventListener('click', (e) => {
