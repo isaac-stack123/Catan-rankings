@@ -132,8 +132,8 @@
 .btn:hover { background: #f0e9d8; border-color: rgba(0,0,0,0.6); }
   .btn:hover { background: var(--surface2); border-color: var(--gold); }
   .btn:active { transform: scale(0.97); }
-  .btn-gold { background: #1a1208; color: #f2ece0; border-color: #1a1208; font-weight: 700; }
-  .btn-gold:hover { background: #2e2210; border-color: #2e2210; }
+  .btn-gold { background: transparent; color: var(--text); border: none; font-weight: 700; font-size: 18px; }
+  .btn-gold:hover { background: transparent; border: none; text-decoration: underline; }
   .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
   .btn-danger { color: #e07070; border-color: rgba(200,60,60,0.3); }
   .btn-danger:hover { background: rgba(200,60,60,0.1); border-color: rgba(200,60,60,0.6); }
@@ -297,6 +297,8 @@ body.light-mode #catan-bg { opacity: 0.15; }
   transition: transform 0.1s;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
 }
+ .header-eyebrow, .card-title { color: var(--text); }
+header h1 span { color: var(--text); }
  
 </style>
 </head>
