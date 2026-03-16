@@ -1658,173 +1658,207 @@ function getStreak(pHist) {
   sheep.style.top = y + 'px';
   animate();
 })();
-
 // ===================== WHEAT BUCKET & FEEDING =====================
 (function() {
   const MAX_SIZE = Math.min(window.innerWidth, window.innerHeight);
   let sheepSize = 28;
-  let sheepX, sheepY, sheepVX, sheepVY;
-  let robberX, robberY, robberVX, robberVY;
-  const SPEED = 1.0;
+  let sheepX = 100, sheepY = 100;
+  let sheepVX = 0.8, sheepVY = 0.6;
+  let robberX = window.innerWidth - 150, robberY = window.innerHeight - 150;
+  let robberVX = -0.7, robberVY = -0.9;
+  let exploding = false;
+  let heldWheat = null;
+  let wheatCount = 5;
 
-  // Get sheep element
   const sheep = document.getElementById('bouncy-sheep');
 
-  // Create robber element
+  // Remove old bouncy sheep animation by overriding its position tracking
+  sheep.style.transition = '';
+
+  // Create robber
   const robber = document.createElement('div');
   robber.id = 'bouncy-robber';
-  robber.innerHTML = '🦹';
+  robber.textContent = '🦹';
   Object.assign(robber.style, {
     position: 'fixed',
     fontSize: '28px',
     zIndex: '10',
     pointerEvents: 'none',
-    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))',
-    transition: 'transform 0.1s',
+    userSelect: 'none',
+    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))',
   });
   document.body.appendChild(robber);
 
-  function randomEdgePos(size) {
-    return {
-      x: size + Math.random() * (window.innerWidth - size * 2),
-      y: size + Math.random() * (window.innerHeight - size * 2),
-    };
-  }
-
-  function randomVelocity() {
-    const angle = Math.random() * Math.PI * 2;
-    return { vx: Math.cos(angle) * SPEED, vy: Math.sin(angle) * SPEED };
-  }
-
+  // ---- POSITIONS ----
   function resetSheep() {
     sheepSize = 28;
     sheep.style.fontSize = sheepSize + 'px';
-    sheep.style.transition = 'font-size 0.3s cubic-bezier(0.34,1.56,0.64,1)';
-    const pos = randomEdgePos(sheepSize);
-    sheepX = pos.x; sheepY = pos.y;
-    const vel = randomVelocity();
-    sheepVX = vel.vx; sheepVY = vel.vy;
+    sheepX = 80 + Math.random() * (window.innerWidth - 160);
+    sheepY = 80 + Math.random() * (window.innerHeight - 160);
+    const a = Math.random() * Math.PI * 2;
+    sheepVX = Math.cos(a) * 0.9;
+    sheepVY = Math.sin(a) * 0.9;
   }
 
   function resetRobber() {
-    const pos = randomEdgePos(28);
-    robberX = pos.x; robberY = pos.y;
-    // Make sure robber starts away from sheep
-    const dx = robberX - sheepX, dy = robberY - sheepY;
-    if (Math.hypot(dx, dy) < 200) {
-      robberX = window.innerWidth - pos.x;
-      robberY = window.innerHeight - pos.y;
+    robberX = 80 + Math.random() * (window.innerWidth - 160);
+    robberY = 80 + Math.random() * (window.innerHeight - 160);
+    // Ensure robber spawns far from sheep
+    if (Math.hypot(robberX - sheepX, robberY - sheepY) < 250) {
+      robberX = window.innerWidth - robberX;
+      robberY = window.innerHeight - robberY;
     }
-    const vel = randomVelocity();
-    robberVX = vel.vx; robberVY = vel.vy;
+    const a = Math.random() * Math.PI * 2;
+    robberVX = Math.cos(a) * 0.9;
+    robberVY = Math.sin(a) * 0.9;
   }
 
-  // Init positions
-  sheepX = 100; sheepY = 100;
-  sheepVX = SPEED * 0.7; sheepVY = SPEED * 0.5;
-  robberX = window.innerWidth - 150; robberY = window.innerHeight - 150;
-  robberVX = -SPEED * 0.6; robberVY = -SPEED * 0.8;
-
-  sheep.style.left = sheepX + 'px';
-  sheep.style.top = sheepY + 'px';
-  robber.style.left = robberX + 'px';
-  robber.style.top = robberY + 'px';
-
-  let exploding = false;
-
+  // ---- EXPLOSION ----
   function spawnExplosion(x, y) {
-    const emojis = ['💥','✨','⭐','🌟','💫'];
-    emojis.forEach((em, i) => {
+    // Full screen flash
+    const flash = document.createElement('div');
+    Object.assign(flash.style, {
+      position: 'fixed', inset: '0', zIndex: '490', pointerEvents: 'none',
+      opacity: '0.9',
+      background: `radial-gradient(circle at ${x}px ${y}px, #fff7a0, #f0c96a, #e06060, #c0392b, transparent 80%)`,
+      transition: 'opacity 0.55s ease-out',
+    });
+    document.body.appendChild(flash);
+    requestAnimationFrame(() => flash.style.opacity = '0');
+    setTimeout(() => flash.remove(), 600);
+
+    // Shockwave ring
+    const ring = document.createElement('div');
+    const maxR = Math.max(window.innerWidth, window.innerHeight) * 2.8;
+    Object.assign(ring.style, {
+      position: 'fixed',
+      left: x + 'px', top: y + 'px',
+      width: '0', height: '0',
+      borderRadius: '50%',
+      border: '8px solid rgba(240,201,106,0.85)',
+      transform: 'translate(-50%,-50%)',
+      zIndex: '495', pointerEvents: 'none',
+      opacity: '1',
+      transition: `width 0.65s ease-out, height 0.65s ease-out, opacity 0.65s ease-out, border-width 0.65s`,
+    });
+    document.body.appendChild(ring);
+    requestAnimationFrame(() => {
+      ring.style.width = maxR + 'px';
+      ring.style.height = maxR + 'px';
+      ring.style.opacity = '0';
+      ring.style.borderWidth = '1px';
+    });
+    setTimeout(() => ring.remove(), 700);
+
+    // Second ring (offset timing)
+    const ring2 = document.createElement('div');
+    Object.assign(ring2.style, {
+      position: 'fixed',
+      left: x + 'px', top: y + 'px',
+      width: '0', height: '0',
+      borderRadius: '50%',
+      border: '5px solid rgba(224,96,96,0.7)',
+      transform: 'translate(-50%,-50%)',
+      zIndex: '494', pointerEvents: 'none',
+      opacity: '0',
+    });
+    document.body.appendChild(ring2);
+    setTimeout(() => {
+      ring2.style.transition = `width 0.55s ease-out, height 0.55s ease-out, opacity 0.55s ease-out`;
+      ring2.style.opacity = '0.8';
+      ring2.style.width = maxR * 0.7 + 'px';
+      ring2.style.height = maxR * 0.7 + 'px';
+      requestAnimationFrame(() => { ring2.style.opacity = '0'; });
+    }, 100);
+    setTimeout(() => ring2.remove(), 700);
+
+    // Scattered emojis across whole screen
+    const emojis = ['💥','💥','💥','🔥','🔥','✨','⭐','🌟','💫','🔥','💥','✨','🌟','💥','🔥'];
+    emojis.forEach((em) => {
       const el = document.createElement('div');
       el.textContent = em;
-      const angle = (i / emojis.length) * Math.PI * 2;
-      const dist = 50 + Math.random() * 40;
+      const endX = Math.random() * window.innerWidth;
+      const endY = Math.random() * window.innerHeight;
+      const size = 22 + Math.random() * 36;
       Object.assign(el.style, {
         position: 'fixed',
-        left: x + 'px',
-        top: y + 'px',
-        fontSize: '24px',
+        left: x + 'px', top: y + 'px',
+        fontSize: size + 'px',
         pointerEvents: 'none',
         zIndex: '500',
-        transition: 'left 0.5s ease-out, top 0.5s ease-out, opacity 0.5s ease-out, font-size 0.5s',
+        transform: 'translate(-50%,-50%)',
+        opacity: '1',
+        transition: `left ${0.5 + Math.random() * 0.3}s ease-out, top ${0.5 + Math.random() * 0.3}s ease-out, opacity 0.6s ease-out, font-size 0.3s`,
       });
       document.body.appendChild(el);
       requestAnimationFrame(() => {
-        el.style.left = (x + Math.cos(angle) * dist) + 'px';
-        el.style.top = (y + Math.sin(angle) * dist) + 'px';
+        el.style.left = endX + 'px';
+        el.style.top = endY + 'px';
         el.style.opacity = '0';
-        el.style.fontSize = '40px';
+        el.style.fontSize = (size * 1.8) + 'px';
       });
-      setTimeout(() => el.remove(), 550);
+      setTimeout(() => el.remove(), 900);
+    });
+
+    // Screen shake
+    const shakes = [[-8,5],[8,-5],[-6,7],[6,-6],[-3,4],[3,-3],[0,0]];
+    shakes.forEach((s, i) => {
+      setTimeout(() => {
+        document.body.style.transform = `translate(${s[0]}px,${s[1]}px)`;
+        if (i === shakes.length - 1) document.body.style.transform = '';
+      }, i * 55);
     });
   }
 
-  function animateEntities() {
+  // ---- MAIN ANIMATION LOOP ----
+  // Cancel old bouncy sheep loop by replacing it (we retake position control here)
+  function animate() {
     if (!exploding) {
-      // Move sheep
+      // Sheep movement
       sheepX += sheepVX;
       sheepY += sheepVY;
-      const sHalf = sheepSize / 2;
-      if (sheepX <= sHalf || sheepX >= window.innerWidth - sHalf) {
-        sheepVX *= -1;
-        sheepX = Math.max(sHalf, Math.min(window.innerWidth - sHalf, sheepX));
-        sheep.style.transform = sheepVX > 0 ? 'scaleX(1)' : 'scaleX(-1)';
-      }
-      if (sheepY <= sHalf || sheepY >= window.innerHeight - sHalf) {
-        sheepVY *= -1;
-        sheepY = Math.max(sHalf, Math.min(window.innerHeight - sHalf, sheepY));
-      }
+      const sHalf = Math.max(sheepSize / 2, 14);
+      if (sheepX <= sHalf) { sheepX = sHalf; sheepVX = Math.abs(sheepVX); sheep.style.transform = 'scaleX(1)'; }
+      if (sheepX >= window.innerWidth - sHalf) { sheepX = window.innerWidth - sHalf; sheepVX = -Math.abs(sheepVX); sheep.style.transform = 'scaleX(-1)'; }
+      if (sheepY <= sHalf) { sheepY = sHalf; sheepVY = Math.abs(sheepVY); }
+      if (sheepY >= window.innerHeight - sHalf) { sheepY = window.innerHeight - sHalf; sheepVY = -Math.abs(sheepVY); }
       sheep.style.left = sheepX + 'px';
       sheep.style.top = sheepY + 'px';
 
-      // Move robber
+      // Robber movement
       robberX += robberVX;
       robberY += robberVY;
-      if (robberX <= 14 || robberX >= window.innerWidth - 14) {
-        robberVX *= -1;
-        robberX = Math.max(14, Math.min(window.innerWidth - 14, robberX));
-        robber.style.transform = robberVX > 0 ? 'scaleX(1)' : 'scaleX(-1)';
-      }
-      if (robberY <= 14 || robberY >= window.innerHeight - 14) {
-        robberVY *= -1;
-        robberY = Math.max(14, Math.min(window.innerHeight - 14, robberY));
-      }
+      if (robberX <= 14) { robberX = 14; robberVX = Math.abs(robberVX); robber.style.transform = 'scaleX(1)'; }
+      if (robberX >= window.innerWidth - 14) { robberX = window.innerWidth - 14; robberVX = -Math.abs(robberVX); robber.style.transform = 'scaleX(-1)'; }
+      if (robberY <= 14) { robberY = 14; robberVY = Math.abs(robberVY); }
+      if (robberY >= window.innerHeight - 14) { robberY = window.innerHeight - 14; robberVY = -Math.abs(robberVY); }
       robber.style.left = robberX + 'px';
       robber.style.top = robberY + 'px';
 
-      // Collision check
-      const dist = Math.hypot(sheepX - robberX, sheepY - robberY);
-      const collideRadius = sHalf + 18;
-      if (dist < collideRadius) {
+      // Collision detection
+      const collideR = Math.max(sheepSize / 2, 20) + 18;
+      if (Math.hypot(sheepX - robberX, sheepY - robberY) < collideR) {
         exploding = true;
-        // Explosion at midpoint
-        const mx = (sheepX + robberX) / 2;
-        const my = (sheepY + robberY) / 2;
-        spawnExplosion(mx, my);
-
-        // Hide both briefly
         sheep.style.opacity = '0';
         robber.style.opacity = '0';
-
+        spawnExplosion((sheepX + robberX) / 2, (sheepY + robberY) / 2);
         setTimeout(() => {
           resetSheep();
           resetRobber();
           sheep.style.opacity = '1';
           robber.style.opacity = '1';
           exploding = false;
-        }, 700);
+        }, 800);
       }
     }
-
-    requestAnimationFrame(animateEntities);
+    requestAnimationFrame(animate);
   }
+  animate();
 
-  animateEntities();
-
-  // ---- WHEAT BUCKET ----
+  // ---- WHEAT BUCKET UI ----
   const bucket = document.createElement('div');
   bucket.id = 'wheat-bucket';
-  bucket.innerHTML = '🌾';
+  bucket.textContent = '🌾';
   bucket.title = 'Click to grab wheat, then click the sheep to feed it!';
   Object.assign(bucket.style, {
     position: 'fixed',
@@ -1843,36 +1877,49 @@ function getStreak(pHist) {
   badge.textContent = '5';
   Object.assign(badge.style, {
     position: 'absolute',
-    top: '-6px',
-    right: '-6px',
-    background: '#d4a03c',
-    color: '#1a1208',
-    borderRadius: '50%',
-    width: '20px',
-    height: '20px',
-    fontSize: '11px',
-    fontWeight: '700',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    top: '-6px', right: '-6px',
+    background: '#d4a03c', color: '#1a1208',
+    borderRadius: '50%', width: '20px', height: '20px',
+    fontSize: '11px', fontWeight: '700',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
     pointerEvents: 'none',
   });
   bucket.appendChild(badge);
-
-  let wheatCount = 5;
-  let heldWheat = null; // floating wheat following cursor
 
   function updateBadge() {
     badge.textContent = wheatCount;
     badge.style.background = wheatCount > 0 ? '#d4a03c' : '#6b5c42';
   }
 
+  function showPopup(text, x, y, big = false) {
+    const pop = document.createElement('div');
+    pop.textContent = text;
+    Object.assign(pop.style, {
+      position: 'fixed',
+      left: x + 'px', top: (y - 10) + 'px',
+      fontSize: big ? '22px' : '13px',
+      fontWeight: '700', color: '#f0c96a',
+      fontFamily: "'DM Sans', sans-serif",
+      pointerEvents: 'none', zIndex: '400',
+      textShadow: '0 1px 4px rgba(0,0,0,0.8)',
+      whiteSpace: 'nowrap',
+      transform: 'translateX(-50%)',
+      transition: 'top 0.9s ease-out, opacity 0.9s ease-out',
+    });
+    document.body.appendChild(pop);
+    requestAnimationFrame(() => { pop.style.top = (y - 70) + 'px'; pop.style.opacity = '0'; });
+    setTimeout(() => pop.remove(), 950);
+  }
+
+  // Bucket hover
   bucket.addEventListener('mouseenter', () => { bucket.style.transform = 'scale(1.2)'; });
   bucket.addEventListener('mouseleave', () => { bucket.style.transform = 'scale(1)'; });
 
-  bucket.addEventListener('click', () => {
-    if (heldWheat) return; // already holding one
+  // Click bucket — pick up wheat
+  bucket.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (heldWheat) return;
     if (wheatCount <= 0) {
       bucket.style.transform = 'translateX(-5px)';
       setTimeout(() => bucket.style.transform = 'translateX(5px)', 80);
@@ -1882,7 +1929,6 @@ function getStreak(pHist) {
     wheatCount--;
     updateBadge();
 
-    // Create floating wheat that follows cursor
     const w = document.createElement('div');
     w.textContent = '🌾';
     Object.assign(w.style, {
@@ -1891,51 +1937,60 @@ function getStreak(pHist) {
       pointerEvents: 'none',
       zIndex: '300',
       userSelect: 'none',
-      filter: 'drop-shadow(0 2px 8px rgba(212,160,60,0.8))',
-      transform: 'translate(-50%, -50%)',
-      transition: 'left 0.05s, top 0.05s',
+      filter: 'drop-shadow(0 2px 8px rgba(212,160,60,0.9))',
+      transform: 'translate(-50%,-50%)',
     });
     document.body.appendChild(w);
     heldWheat = w;
-
-    // Instruction popup
     showPopup('Click the sheep! 🐑', window.innerWidth / 2, window.innerHeight / 2 - 60);
   });
 
-  // Track mouse to move held wheat
+  // Move held wheat with cursor
   document.addEventListener('mousemove', (e) => {
     if (!heldWheat) return;
     heldWheat.style.left = e.clientX + 'px';
     heldWheat.style.top = e.clientY + 'px';
   });
 
-  // Click anywhere — check if clicking near sheep
+  // Click to feed or miss
   document.addEventListener('click', (e) => {
     if (!heldWheat) return;
-    // Don't trigger if clicking the bucket
     if (e.target === bucket || bucket.contains(e.target)) return;
 
-    const dist = Math.hypot(e.clientX - sheepX, e.clientY - sheepY);
-    const hitRadius = sheepSize / 2 + 30;
+    // Hit test against sheep bounding box with generous padding
+    const sr = sheep.getBoundingClientRect();
+    const pad = sheepSize * 0.3;
+    const hit = e.clientX >= sr.left - pad &&
+                e.clientX <= sr.right + pad &&
+                e.clientY >= sr.top - pad &&
+                e.clientY <= sr.bottom + pad;
 
-    if (dist < hitRadius) {
-      // Fed!
+    if (hit) {
       heldWheat.remove();
       heldWheat = null;
-      feedSheep(e.clientX, e.clientY);
+      // Grow sheep
+      sheepSize = Math.min(sheepSize + 14, MAX_SIZE);
+      sheep.style.fontSize = sheepSize + 'px';
+      sheep.style.filter = 'drop-shadow(0 0 16px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
+      setTimeout(() => { sheep.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))'; }, 400);
+      if (sheepSize >= MAX_SIZE * 0.95) {
+        showPopup('🐑 THE SHEEP HAS CONSUMED EVERYTHING 🐑', window.innerWidth / 2, window.innerHeight / 2, true);
+      } else {
+        showPopup('+chonk 🌾', e.clientX, e.clientY);
+      }
     } else {
-      // Missed — wheat drops and returns
+      // Missed — return wheat
       const w = heldWheat;
       heldWheat = null;
       w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
       w.style.top = (parseFloat(w.style.top) + 80) + 'px';
       w.style.opacity = '0';
-      setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 420);
+      setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 430);
       showPopup('Missed! 🐑 is over there!', e.clientX, e.clientY);
     }
   });
 
-  // Cancel with Escape
+  // Escape to cancel
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && heldWheat) {
       heldWheat.remove();
@@ -1945,57 +2000,13 @@ function getStreak(pHist) {
     }
   });
 
-  function feedSheep(x, y) {
-    const step = Math.max(12, sheepSize * 0.18);
-    sheepSize = Math.min(sheepSize + step, MAX_SIZE);
-    sheep.style.fontSize = sheepSize + 'px';
-    sheep.style.transition = 'font-size 0.35s cubic-bezier(0.34,1.56,0.64,1)';
-
-    // Gold flash
-    sheep.style.filter = 'drop-shadow(0 0 16px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
-    setTimeout(() => { sheep.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))'; }, 400);
-
-    // Size label
-    const pct = Math.round((sheepSize / MAX_SIZE) * 100);
-    if (sheepSize >= MAX_SIZE * 0.95) {
-      showPopup('🐑 THE SHEEP HAS CONSUMED EVERYTHING 🐑', window.innerWidth / 2, window.innerHeight / 2, true);
-    } else {
-      showPopup(`+chonk 🌾 (${pct}% of screen)`, x, y);
-    }
-  }
-
-  function showPopup(text, x, y, big = false) {
-    const pop = document.createElement('div');
-    pop.textContent = text;
-    Object.assign(pop.style, {
-      position: 'fixed',
-      left: x + 'px',
-      top: y - 10 + 'px',
-      fontSize: big ? '22px' : '13px',
-      fontWeight: '700',
-      color: '#f0c96a',
-      fontFamily: "'DM Sans', sans-serif",
-      pointerEvents: 'none',
-      zIndex: '400',
-      textShadow: '0 1px 4px rgba(0,0,0,0.8)',
-      whiteSpace: 'nowrap',
-      transform: 'translateX(-50%)',
-      transition: 'top 0.9s ease-out, opacity 0.9s ease-out',
-    });
-    document.body.appendChild(pop);
-    requestAnimationFrame(() => {
-      pop.style.top = (y - 70) + 'px';
-      pop.style.opacity = '0';
-    });
-    setTimeout(() => pop.remove(), 950);
-  }
-
-  // Refill bucket every 15 seconds
+  // Refill every 4 seconds
   setInterval(() => {
     if (wheatCount < 5 && !heldWheat) { wheatCount++; updateBadge(); }
-  }, 15000);
+  }, 4000);
 
 })();
+
 </script>
 </body>
 </html>
