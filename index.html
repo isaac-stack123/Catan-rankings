@@ -249,6 +249,42 @@
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .player-lb-row .sparkline { display: none; }
   }
+
+/* Streak & nemesis badges */
+.streak-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+  letter-spacing: 0.04em;
+}
+.streak-hot { background: rgba(224,160,60,0.2); color: #f0c96a; border: 1px solid rgba(224,160,60,0.4); }
+.streak-cold { background: rgba(100,130,200,0.15); color: #90b0e0; border: 1px solid rgba(100,130,200,0.3); }
+.nemesis-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+  background: rgba(200,60,60,0.15); color: #e07070; border: 1px solid rgba(200,60,60,0.3);
+}
+
+/* Dark/light mode */
+body.light-mode {
+  --bg: #f5f0e8; --surface: #ffffff; --surface2: #f0ead8;
+  --border: rgba(160,110,20,0.18); --border2: rgba(160,110,20,0.35);
+  --text: #2a1f0a; --text-dim: #6b4f20; --text-muted: #9c7a40;
+}
+body.light-mode #catan-bg { opacity: 0.15; }
+
+/* Theme toggle button */
+#theme-toggle {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 50;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--gold); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+#theme-toggle:hover { background: var(--surface2); transform: scale(1.1); }
+
+/* Confetti canvas */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+ 
 </style>
 </head>
 <body>
