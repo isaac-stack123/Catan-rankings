@@ -1474,6 +1474,82 @@ function closeTip() {
 }
 
 showDailyTip();
+ // ===================== CONFETTI =====================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 100,
+    r: 4 + Math.random() * 6,
+    d: 2 + Math.random() * 3,
+    color: ['#d4a03c','#f0c96a','#4fc38a','#e06060','#7ab3e8','#c07de0'][Math.floor(Math.random()*6)],
+    tilt: Math.random() * 10 - 5,
+    tiltSpeed: 0.1 + Math.random() * 0.2,
+    angle: 0
+  }));
+  let frame;
+  let done = false;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.angle += p.tiltSpeed;
+      p.tilt = Math.sin(p.angle) * 12;
+      p.y += p.d;
+      p.x += Math.sin(p.angle) * 1.5;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.r, p.r/2, p.tilt, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    });
+    if (!done) frame = requestAnimationFrame(draw);
+  }
+  draw();
+  setTimeout(() => { done = true; cancelAnimationFrame(frame); ctx.clearRect(0,0,canvas.width,canvas.height); }, 3500);
+}
+
+// ===================== DARK / LIGHT MODE =====================
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  document.getElementById('theme-toggle').textContent = isLight ? '🌕' : '🌙';
+  localStorage.setItem('catan_theme', isLight ? 'light' : 'dark');
+}
+// Load saved theme
+if (localStorage.getItem('catan_theme') === 'light') {
+  document.body.classList.add('light-mode');
+  document.getElementById('theme-toggle').textContent = '🌕';
+}
+
+// ===================== NEMESIS & STREAK HELPERS =====================
+function getNemesis(name, games) {
+  // Who beats `name` the most?
+  const losses = {};
+  games.forEach(g => {
+    const me = g.players.find(p => p.name === name);
+    if (!me || me.place === 1) return;
+    const winner = g.players.find(p => p.place === 1);
+    if (winner && winner.name !== name) {
+      losses[winner.name] = (losses[winner.name] || 0) + 1;
+    }
+  });
+  if (!Object.keys(losses).length) return null;
+  const nemesis = Object.entries(losses).sort((a,b) => b[1]-a[1])[0];
+  return { name: nemesis[0], count: nemesis[1] };
+}
+
+function getStreak(pHist) {
+  if (!pHist.length) return { count: 0, type: 'W' };
+  const type = pHist[pHist.length-1].place === 1 ? 'W' : 'L';
+  let count = 0;
+  for (let i = pHist.length-1; i >= 0; i--) {
+    const isWin = pHist[i].place === 1;
+    if ((type==='W' && isWin) || (type==='L' && !isWin)) count++;
+    else break;
+  }
+  return { count, type };
+}
  
 </script>
 </body>
