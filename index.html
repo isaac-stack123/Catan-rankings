@@ -312,6 +312,9 @@ body.dark-mode .btn-gold:hover {
 body.dark-mode .result-pill { color: #cccccc; border-color: rgba(255,255,255,0.2); background: #333333; }
 body.dark-mode .game-date { color: #f0f0f0; }
 
+ body.dark-mode .stat-card { background: #2a2a2a; border-color: rgba(255,255,255,0.15); }
+body.dark-mode .stat-value { color: #f0f0f0; }
+
 /* Theme toggle button */
 #theme-toggle {
   position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 50;
@@ -863,9 +866,9 @@ function renderProfile() {
           <div style="font-size:18px;font-weight:500;color:var(--text);">${name}</div>
           <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.name}</span>
         </div>
-        <div style="margin-left:auto;text-align:right;">
-          <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div>
-          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">ELO Rating</div>
+         <div style="margin-left:auto;text-align:right;min-width:80px;">
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div>
+          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">ELO Rating</div>
         </div>
       </div>
       ${nextTier ? `
