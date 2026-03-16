@@ -892,10 +892,19 @@ function getTier(elo) { return TIERS.slice().reverse().find(t => elo >= t.min) |
 
 // ===================== DATA =====================
 let games = [];
-try { games = JSON.parse(localStorage.getItem('catan_elo_2526') || '[]'); } catch(e){ games=[]; }
 let currentEntries = [];
 
-function saveGames() { try { localStorage.setItem('catan_elo_2526', JSON.stringify(games)); } catch(e){} }
+async function loadGames() {
+  try {
+    const res = await fetch('/api/games');
+    const data = await res.json();
+    games = data.games || [];
+  } catch(e) { games = []; }
+}
+
+async function saveGames() {
+  // no-op: saving is handled per-action now
+}
 
 function getAllPlayers() {
   const set = new Set();
@@ -1049,21 +1058,33 @@ function updateQuickAdd() {
   }).join('');
 }
 
-function logGame() {
+async function logGame() {
   const msg = document.getElementById('log-msg');
   if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
   if (!currentEntries.find(e => e.place === 1)) { msg.className='msg error'; msg.textContent='Someone must be in 1st place.'; return; }
   const dateVal = document.getElementById('game-date').value.trim()
     || new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const notes = document.getElementById('game-notes').value.trim();
-  games.unshift({ id: Date.now(), date: dateVal, notes, players: currentEntries.map(e => ({...e})) });
-  saveGames();
-  currentEntries = [];
-  document.getElementById('game-notes').value = '';
-  renderEntries(); updateQuickAdd();
-  msg.className = 'msg success'; msg.textContent = 'Game logged! ELO updated.';
-launchConfetti();
-  setTimeout(() => { msg.textContent = ''; }, 2800);
+  const game = { id: Date.now(), date: dateVal, notes, players: currentEntries.map(e => ({...e})) };
+
+  msg.className = 'msg'; msg.textContent = 'Saving...';
+  try {
+    const res = await fetch('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ game })
+    });
+    if (!res.ok) throw new Error('Failed');
+    games.unshift(game);
+    currentEntries = [];
+    document.getElementById('game-notes').value = '';
+    renderEntries(); updateQuickAdd();
+    msg.className = 'msg success'; msg.textContent = 'Game logged! ELO updated.';
+    launchConfetti();
+    setTimeout(() => { msg.textContent = ''; }, 2800);
+  } catch(e) {
+    msg.className = 'msg error'; msg.textContent = 'Error saving game. Try again.';
+  }
 }
 
 // ===================== LEADERBOARD =====================
@@ -1205,10 +1226,14 @@ function renderHistory() {
   }).join('');
 }
 
-function deleteGame(id) {
-  games = games.filter(g => g.id !== id);
-  saveGames();
-  renderHistory();
+async function deleteGame(id) {
+  try {
+    await fetch('/api/games?id=' + id, { method: 'DELETE' });
+    games = games.filter(g => g.id !== id);
+    renderHistory();
+  } catch(e) {
+    alert('Error deleting game. Try again.');
+  }
 }
 
 // ===================== PROFILE =====================
@@ -1478,9 +1503,12 @@ function renderChart() {
   }, 300);
 })();
  
-renderEntries();
-updateQuickAdd();
-document.getElementById('game-date').value = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+(async function init() {
+  await loadGames();
+  renderEntries();
+  updateQuickAdd();
+  document.getElementById('game-date').value = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+})();
 
 // ===================== DAILY TIP BAR =====================
 const CATAN_TIPS = [
