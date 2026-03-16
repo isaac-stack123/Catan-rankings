@@ -268,14 +268,33 @@
 
 /* Dark/light mode */
 body.dark-mode {
-  --bg: #0d0d0d;
-  --surface: #1a1a1a;
-  --surface2: #222222;
-  --border: rgba(255,255,255,0.12);
-  --border2: rgba(255,255,255,0.25);
+  --bg: #1c1c1c;
+  --surface: #2a2a2a;
+  --surface2: #333333;
+  --border: rgba(255,255,255,0.15);
+  --border2: rgba(255,255,255,0.3);
   --text: #f0f0f0;
   --text-dim: #b0b0b0;
-  --text-muted: #707070;
+  --text-muted: #808080;
+}
+ body.dark-mode .tab.active {
+  color: #f0f0f0;
+  border-bottom: 2px solid #f0f0f0;
+}
+body.dark-mode .btn {
+  background: #2a2a2a;
+  border-color: rgba(255,255,255,0.3);
+  color: #f0f0f0;
+}
+body.dark-mode .btn:hover {
+  background: #333333;
+}
+body.dark-mode input[type=text], 
+body.dark-mode input[type=number], 
+body.dark-mode select {
+  background: #2a2a2a;
+  border-color: rgba(255,255,255,0.3);
+  color: #f0f0f0;
 }
 
 /* Theme toggle button */
