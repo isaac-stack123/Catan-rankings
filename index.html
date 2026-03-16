@@ -1981,8 +1981,9 @@ function getStreak(pHist) {
     if (hit) {
       heldWheat.remove();
       heldWheat = null;
-      // Grow sheep
-      sheepSize = Math.min(sheepSize + 14, MAX_SIZE);
+     // Grow sheep fast
+      const step = Math.max(22, sheepSize * 0.22);
+      sheepSize = Math.min(sheepSize + step, MAX_SIZE);
       sheep.style.fontSize = sheepSize + 'px';
       sheep.style.filter = 'drop-shadow(0 0 16px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
       setTimeout(() => { sheep.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))'; }, 400);
@@ -1991,17 +1992,6 @@ function getStreak(pHist) {
       } else {
         showPopup('+chonk 🌾', e.clientX, e.clientY);
       }
-    } else {
-      // Missed — return wheat
-      const w = heldWheat;
-      heldWheat = null;
-      w.style.transition = 'top 0.4s ease-in, opacity 0.4s';
-      w.style.top = (parseFloat(w.style.top) + 80) + 'px';
-      w.style.opacity = '0';
-      setTimeout(() => { w.remove(); wheatCount++; updateBadge(); }, 430);
-      showPopup('Missed! 🐑 is over there!', e.clientX, e.clientY);
-    }
-  });
 
   // Escape to cancel
   document.addEventListener('keydown', (e) => {
