@@ -117,7 +117,7 @@
 <!-- WHEAT BUCKET -->
 <div id="wheat-bucket-wrap" title="Click to grab wheat and feed the sheep!">
   <span style="font-size:36px;line-height:1;filter:drop-shadow(0 2px 6px rgba(212,160,60,0.5));">🌾</span>
-  <div id="wheat-badge">5</div>
+  <div id="wheat-badge">100</div>
   <div id="wheat-label">Wheat</div>
 </div>
 
@@ -634,7 +634,7 @@ function launchConfetti(){
 
 (function(){
   const wrap=document.getElementById('wheat-bucket-wrap'),badge=document.getElementById('wheat-badge');
-  let wheatCount=5,sheepSize=28,exploded=false;
+  let wheatCount=100,sheepSize=28,exploded=false;
   function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
   wrap.addEventListener('click',e=>{
     if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
@@ -733,7 +733,7 @@ function launchConfetti(){
       },i*40);
     }
   }
-  setInterval(()=>{if(wheatCount<5&&!exploded){wheatCount++;updateBadge();}},18000);
+  setInterval(()=>{if(wheatCount<100&&!exploded){wheatCount++;updateBadge();}},18000);
 })();
 
  // ===================== SEAPLANE =====================
