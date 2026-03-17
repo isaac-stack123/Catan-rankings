@@ -334,7 +334,7 @@
 const COLORS=['#d4a03c','#4fc38a','#e06060','#7ab3e8','#c07de0','#e0aa60','#60c0d4','#e08090'];
 const STARTING_ELO=1000, K_BASE=32;
 const TIERS=[
-  {name:'Brigand',       emoji:'🗡️',  min:0,    color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
+  {name:'Peasant',       emoji:'🗡️',  min:0,    color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
   {name:'Settler',       emoji:'🏠',  min:1000, color:'#7ab3e8',bg:'rgba(122,179,232,0.15)'},
   {name:'Trader',        emoji:'⚖️',  min:1100, color:'#4fc38a',bg:'rgba(79,195,138,0.15)'},
   {name:'Merchant',      emoji:'💰',  min:1200, color:'#c07de0',bg:'rgba(192,125,224,0.15)'},
@@ -495,7 +495,7 @@ function renderStats(){
     <div class="elo-info">
       <strong>ELO system:</strong> Start at <strong>1000</strong>. Ratings shift based on expected vs actual finish.
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-top:10px;">
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(140,122,106,0.15);border:1px solid rgba(140,122,106,0.3);"><span style="font-size:15px;">🗡️</span><span style="font-weight:700;color:#8c7a6a;font-size:12px;">Brigand</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">&lt; 1000</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(140,122,106,0.15);border:1px solid rgba(140,122,106,0.3);"><span style="font-size:15px;">🗡️</span><span style="font-weight:700;color:#8c7a6a;font-size:12px;">Peasant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">&lt; 1000</span></div>
         <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(122,179,232,0.15);border:1px solid rgba(122,179,232,0.3);"><span style="font-size:15px;">🏠</span><span style="font-weight:700;color:#7ab3e8;font-size:12px;">Settler</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1000+</span></div>
         <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(79,195,138,0.15);border:1px solid rgba(79,195,138,0.3);"><span style="font-size:15px;">⚖️</span><span style="font-weight:700;color:#4fc38a;font-size:12px;">Trader</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1100+</span></div>
         <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(192,125,224,0.15);border:1px solid rgba(192,125,224,0.3);"><span style="font-size:15px;">💰</span><span style="font-weight:700;color:#c07de0;font-size:12px;">Merchant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1200+</span></div>
@@ -697,8 +697,8 @@ function launchConfetti(){
     }
   }
   function chonk(x,y){
-    const msgs=['chonk','CHONK','chonk!!','mega chonk','chonky boi','omnomnom','so fat','absolute unit','BIG BOI','OM NOM','thicc','hefty','rotund'];
-    const emojis=['🐑','🌾','✨','💛','🌟','😋','🤤','💫','🎉','🥇'];
+    const msgs=['chonk','CHONK','chonk!!'];
+    const emojis=['😋'];
     const count=8+Math.floor(Math.random()*6);
     for(let i=0;i<count;i++){
       setTimeout(()=>{
