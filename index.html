@@ -308,7 +308,8 @@
 
 <script>
 const COLORS=['#d4a03c','#4fc38a','#e06060','#7ab3e8','#c07de0','#e0aa60','#60c0d4','#e08090'];
-const STARTING_ELO=1000,K_BASE=32;
+const STARTING_ELO=1000;
+function getK(gamesPlayed){if(gamesPlayed<3)return 48;if(gamesPlayed<10)return 32;return 20;}
 const TIERS=[
   {name:'Indentured Servant', emoji:'⛓️', min:0,   color:'#6e5001',bg:'rgba(110,80,1,0.15)'},
   {name:'Peasant',       emoji:'🐖', min:900,  color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
@@ -335,15 +336,17 @@ function calcEloDeltas(players){
     const Ea=1/(1+Math.pow(10,(b.eloAtTime-a.eloAtTime)/400)),Eb=1-Ea;
     let Sa,Sb;
     if(a.place<b.place){Sa=1;Sb=0;}else if(a.place>b.place){Sa=0;Sb=1;}else{Sa=0.5;Sb=0.5;}
-    deltas[a.name]+=K_BASE*(Sa-Ea);deltas[b.name]+=K_BASE*(Sb-Eb);
+    const Ka=getK(a.gamesPlayed||0),Kb=getK(b.gamesPlayed||0);
+    deltas[a.name]+=Ka*(Sa-Ea);deltas[b.name]+=Kb*(Sb-Eb);
   }
   Object.keys(deltas).forEach(k=>deltas[k]=Math.round(deltas[k]));return deltas;
 }
+ 
 function computeAllElo(){
   const elo={},history={};
   [...games].reverse().forEach(g=>{
     g.players.forEach(p=>{if(!(p.name in elo))elo[p.name]=STARTING_ELO;});
-    const players=g.players.map(p=>({...p,eloAtTime:elo[p.name]}));
+    const players=g.players.map(p=>({...p,eloAtTime:elo[p.name],gamesPlayed:(history[p.name]||[]).length}));
     const deltas=calcEloDeltas(players);
     g.players.forEach(p=>{
       elo[p.name]=(elo[p.name]||STARTING_ELO)+(deltas[p.name]||0);
