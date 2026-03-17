@@ -736,7 +736,7 @@ function launchConfetti(){
  // ===================== SEAPLANE =====================
 (function(){
   const plane=document.createElement('div');
-  plane.textContent='🛩️';
+  plane.textContent='✈️';
   let x=Math.random()*window.innerWidth, y=80+Math.random()*200;
   let vx=0.8+Math.random()*0.6, vy=0;
   let time=0;
@@ -758,6 +758,7 @@ function launchConfetti(){
       vx=0.8+Math.random()*0.6;
       time=0;
     }
+    plane.style.transform=vx>0?'scaleX(1)':'scaleX(-1)';
     plane.style.left=x+'px';
     plane.style.top=y+'px';
     requestAnimationFrame(animate);
