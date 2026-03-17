@@ -667,12 +667,16 @@ function launchConfetti(){
 // ===================== WHEAT BUCKET & FEEDING =====================
 (function(){
   const wrap=document.getElementById('wheat-bucket-wrap'),badge=document.getElementById('wheat-badge');
-  let wheatCount=5,sheepSize=28;
+  let wheatCount=5,sheepSize=28,exploded=false;
+
   function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
+
   wrap.addEventListener('click',e=>{
     if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
+    if(exploded)return;
     spawnWheat(e.clientX,e.clientY);
   });
+
   function spawnWheat(sx,sy){
     wheatCount--;updateBadge();
     const w=document.createElement('div');w.textContent='🌾';
@@ -686,18 +690,104 @@ function launchConfetti(){
     function te(){w.removeEventListener('touchmove',tm);w.removeEventListener('touchend',te);if(!eaten&&document.body.contains(w)){w.style.transition='top 0.4s ease-in,opacity 0.4s';w.style.top=(parseFloat(w.style.top)+80)+'px';w.style.opacity='0';setTimeout(()=>{if(document.body.contains(w))w.remove();wheatCount++;updateBadge();},420);}}
     w.addEventListener('touchmove',tm,{passive:false});w.addEventListener('touchend',te);
   }
+
   function check(mx,my,we,onEat){
-    const sheep=document.getElementById('bouncy-sheep');if(!sheep)return;
+    const sheep=document.getElementById('bouncy-sheep');if(!sheep||exploded)return;
     const sr=sheep.getBoundingClientRect(),dist=Math.hypot(mx-(sr.left+sr.width/2),my-(sr.top+sr.height/2));
-    if(dist<52){
-      onEat();we.remove();sheepSize=Math.min(sheepSize+10,120);sheep.style.transition='font-size 0.4s cubic-bezier(0.34,1.56,0.64,1)';sheep.style.fontSize=sheepSize+'px';
-      sheep.style.filter='drop-shadow(0 0 16px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
-      setTimeout(()=>{sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';},500);
+    if(dist<Math.max(52,sr.width/2)){
+      onEat();we.remove();
+      // grow — no cap, just keep getting bigger
+      sheepSize+=12;
+      sheep.style.transition='font-size 0.45s cubic-bezier(0.34,1.56,0.64,1)';
+      sheep.style.fontSize=sheepSize+'px';
+      sheep.style.filter='drop-shadow(0 0 20px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
+      setTimeout(()=>{if(!exploded)sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';},500);
       chonk(mx,my);
+      // check if sheep is >= 75% of screen height
+      setTimeout(()=>{
+        const vmin=Math.min(window.innerWidth,window.innerHeight);
+        if(sheepSize>=vmin*0.75) explodeSheep();
+      },500);
     }
   }
+
+  function explodeSheep(){
+    exploded=true;
+    const sheep=document.getElementById('bouncy-sheep');
+    if(!sheep)return;
+    const sr=sheep.getBoundingClientRect();
+    const cx=sr.left+sr.width/2, cy=sr.top+sr.height/2;
+
+    // big flash overlay
+    const flash=document.createElement('div');
+    Object.assign(flash.style,{position:'fixed',inset:'0',background:'rgba(255,220,80,0.7)',zIndex:'9000',pointerEvents:'none',transition:'opacity 0.5s'});
+    document.body.appendChild(flash);
+    requestAnimationFrame(()=>{flash.style.opacity='0';});
+    setTimeout(()=>flash.remove(),550);
+
+    // explode sheep into 40 flying sheep emojis
+    const blastEmojis=['🐑','🌾','💥','✨','🌟','💛','🎉','😱','🍖','🥩'];
+    for(let i=0;i<50;i++){
+      setTimeout(()=>{
+        const p=document.createElement('div');
+        p.textContent=blastEmojis[Math.floor(Math.random()*blastEmojis.length)];
+        const angle=Math.random()*Math.PI*2;
+        const dist=120+Math.random()*Math.max(window.innerWidth,window.innerHeight)*0.7;
+        const dur=0.8+Math.random()*0.8;
+        Object.assign(p.style,{
+          position:'fixed',left:cx+'px',top:cy+'px',
+          fontSize:(20+Math.random()*40)+'px',
+          pointerEvents:'none',zIndex:'9001',
+          transition:`left ${dur}s cubic-bezier(0.1,0.8,0.3,1), top ${dur}s cubic-bezier(0.1,0.8,0.3,1), opacity ${dur}s ease-in, transform ${dur}s ease-out`,
+          transform:'scale(1)',
+        });
+        document.body.appendChild(p);
+        requestAnimationFrame(()=>{
+          p.style.left=(cx+Math.cos(angle)*dist)+'px';
+          p.style.top=(cy+Math.sin(angle)*dist)+'px';
+          p.style.opacity='0';
+          p.style.transform=`scale(0.2) rotate(${Math.random()*720-360}deg)`;
+        });
+        setTimeout(()=>p.remove(),dur*1000+100);
+      },i*18);
+    }
+
+    // hide the sheep
+    sheep.style.transition='opacity 0.15s, transform 0.15s';
+    sheep.style.opacity='0';
+    sheep.style.transform='scale(2)';
+
+    // big BOOM text
+    const boom=document.createElement('div');
+    boom.textContent='💥 BOOM 💥';
+    Object.assign(boom.style,{
+      position:'fixed',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale(0.5)',
+      fontSize:'clamp(40px,10vw,90px)',fontWeight:'900',color:'#f0c96a',
+      fontFamily:"'Playfair Display',serif",pointerEvents:'none',zIndex:'9002',
+      textShadow:'0 0 40px #d4a03c, 0 4px 12px rgba(0,0,0,0.8)',
+      transition:'transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.5s 0.6s',
+    });
+    document.body.appendChild(boom);
+    requestAnimationFrame(()=>{boom.style.transform='translate(-50%,-50%) scale(1)';});
+    setTimeout(()=>{boom.style.opacity='0';},650);
+    setTimeout(()=>boom.remove(),1200);
+
+    // reset sheep after 2.5s
+    setTimeout(()=>{
+      sheepSize=28;
+      exploded=false;
+      sheep.style.transition='font-size 0.6s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s, transform 0.4s';
+      sheep.style.fontSize='28px';
+      sheep.style.opacity='1';
+      sheep.style.transform='';
+      sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
+      // reset wheat too
+      wheatCount=5;updateBadge();
+    },2500);
+  }
+
   function chonk(x,y){
-    const msgs=['chonk','CHONK','chonk!!'];
+    const msgs=['chonk','CHONK','chonk!!','nomnomnom'];
     const emojis=['😋'];
     const count=8+Math.floor(Math.random()*6);
     for(let i=0;i<count;i++){
@@ -707,26 +797,23 @@ function launchConfetti(){
         pop.textContent=isEmoji?emojis[Math.floor(Math.random()*emojis.length)]:'🐑 '+msgs[Math.floor(Math.random()*msgs.length)];
         const angle=Math.random()*Math.PI*2;
         const dist=40+Math.random()*80;
-        const dx=Math.cos(angle)*dist, dy=Math.sin(angle)*dist;
+        const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
         const size=isEmoji?(18+Math.random()*18)+'px':(11+Math.random()*6)+'px';
         Object.assign(pop.style,{
-          position:'fixed', left:x+'px', top:y+'px',
-          fontSize:size, fontWeight:'800', color:'#f0c96a',
-          fontFamily:"'DM Sans',sans-serif", pointerEvents:'none', zIndex:'400',
-          textShadow:'0 1px 6px rgba(0,0,0,0.8)', letterSpacing:'0.04em',
+          position:'fixed',left:x+'px',top:y+'px',
+          fontSize:size,fontWeight:'800',color:'#f0c96a',
+          fontFamily:"'DM Sans',sans-serif",pointerEvents:'none',zIndex:'400',
+          textShadow:'0 1px 6px rgba(0,0,0,0.8)',letterSpacing:'0.04em',
           transition:`left ${0.6+Math.random()*0.5}s ease-out, top ${0.6+Math.random()*0.5}s ease-out, opacity ${0.5+Math.random()*0.4}s ease-out`,
         });
         document.body.appendChild(pop);
-        requestAnimationFrame(()=>{
-          pop.style.left=(x+dx)+'px';
-          pop.style.top=(y+dy)+'px';
-          pop.style.opacity='0';
-        });
+        requestAnimationFrame(()=>{pop.style.left=(x+dx)+'px';pop.style.top=(y+dy)+'px';pop.style.opacity='0';});
         setTimeout(()=>pop.remove(),1200);
-      }, i*40);
+      },i*40);
     }
   }
-  setInterval(()=>{if(wheatCount<5){wheatCount++;updateBadge();}},18000);
+
+  setInterval(()=>{if(wheatCount<5&&!exploded){wheatCount++;updateBadge();}},18000);
 })();
 </script>
 </body>
