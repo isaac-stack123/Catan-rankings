@@ -733,6 +733,37 @@ function launchConfetti(){
   setInterval(()=>{if(wheatCount<5&&!exploded){wheatCount++;updateBadge();}},18000);
 })();
 
+ // ===================== SEAPLANE =====================
+(function(){
+  const plane=document.createElement('div');
+  plane.textContent='🛩️';
+  let x=Math.random()*window.innerWidth, y=80+Math.random()*200;
+  let vx=0.8+Math.random()*0.6, vy=0;
+  let time=0;
+  Object.assign(plane.style,{
+    position:'fixed', fontSize:'22px', zIndex:'6',
+    pointerEvents:'none', opacity:'0.6',
+    filter:'drop-shadow(0 2px 6px rgba(0,0,0,0.4))',
+    left:x+'px', top:y+'px',
+    transition:'none',
+  });
+  document.body.appendChild(plane);
+  (function animate(){
+    time+=0.012;
+    x+=vx;
+    y+=Math.sin(time)*0.6; // gentle wave up/down
+    if(x>window.innerWidth+40){
+      x=-40;
+      y=60+Math.random()*220;
+      vx=0.8+Math.random()*0.6;
+      time=0;
+    }
+    plane.style.left=x+'px';
+    plane.style.top=y+'px';
+    requestAnimationFrame(animate);
+  })();
+})();
+
 // ===================== FLOATING ORE =====================
 (function(){
   const oreEmojis=['🪨','⛏️','🔩'];
