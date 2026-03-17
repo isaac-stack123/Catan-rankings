@@ -90,10 +90,8 @@
   .result-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-dim); }
   .winner-pill { background: rgba(212,160,60,0.15); border-color: rgba(212,160,60,0.4); color: var(--gold-light); }
   @media (max-width:560px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .player-lb-row .sparkline { display: none; } }
-  body.light-mode { --bg:#f5f0e8; --surface:#fff; --surface2:#f0ead8; --border:rgba(160,110,20,0.18); --border2:rgba(160,110,20,0.35); --text:#2a1f0a; --text-dim:#6b4f20; --text-muted:#9c7a40; }
-  body.light-mode #catan-bg { opacity: 0.15; }
-  #theme-toggle { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 50; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border2); color: var(--gold); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
-  #theme-toggle:hover { background: var(--surface2); transform: scale(1.1); }
+
+
   #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
   #bouncy-sheep { position: fixed; font-size: 28px; z-index: 10; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
 
@@ -118,39 +116,11 @@
 
 <canvas id="confetti-canvas"></canvas>
 <div id="bouncy-sheep">🐑</div>
-<button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+
 
 <!-- WHEAT BUCKET — illustrated SVG -->
 <div id="wheat-bucket-wrap" title="Click to grab wheat and feed the sheep!">
-  <svg width="64" height="76" viewBox="0 0 64 76" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 8px rgba(0,0,0,0.55));display:block;">
-    <!-- Wheat stalks -->
-    <line x1="20" y1="32" x2="17" y2="8"  stroke="#c8a030" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="17" cy="6"  rx="4" ry="7" fill="#d4b030" transform="rotate(-14,17,6)"/>
-    <ellipse cx="13" cy="11" rx="3" ry="5" fill="#b89020" transform="rotate(20,13,11)"/>
-    <line x1="32" y1="30" x2="32" y2="4"  stroke="#c8a030" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="32" cy="2"  rx="4.5" ry="7.5" fill="#e0c030"/>
-    <ellipse cx="27" cy="8"  rx="3" ry="5" fill="#c8a020" transform="rotate(16,27,8)"/>
-    <ellipse cx="37" cy="8"  rx="3" ry="5" fill="#c8a020" transform="rotate(-16,37,8)"/>
-    <line x1="44" y1="32" x2="47" y2="8"  stroke="#c8a030" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="47" cy="6"  rx="4" ry="7" fill="#d4b030" transform="rotate(14,47,6)"/>
-    <ellipse cx="51" cy="11" rx="3" ry="5" fill="#b89020" transform="rotate(-20,51,11)"/>
-    <line x1="26" y1="31" x2="22" y2="13" stroke="#b89828" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="21" cy="11" rx="3" ry="5" fill="#c09820" transform="rotate(-8,21,11)"/>
-    <line x1="38" y1="31" x2="42" y2="13" stroke="#b89828" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="43" cy="11" rx="3" ry="5" fill="#c09820" transform="rotate(8,43,11)"/>
-    <!-- Handle arc -->
-    <path d="M18,36 Q32,24 46,36" fill="none" stroke="#6b3808" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Bucket body — trapezoid -->
-    <path d="M10,36 L14,70 Q14,72 16,72 L48,72 Q50,72 50,70 L54,36 Z" fill="#7a4010" stroke="#9a5820" stroke-width="1.5"/>
-    <!-- Sheen -->
-    <path d="M15,40 L18,67" stroke="rgba(255,210,120,0.13)" stroke-width="5" stroke-linecap="round"/>
-    <!-- Rim -->
-    <rect x="9" y="33" width="46" height="7" rx="3.5" fill="#9a5820" stroke="#b87030" stroke-width="1"/>
-    <!-- Mid band -->
-    <rect x="12" y="54" width="40" height="4.5" rx="2" fill="#8a4810" stroke="#aa6028" stroke-width="1"/>
-    <!-- Shadow on bottom -->
-    <ellipse cx="32" cy="70" rx="17" ry="2.5" fill="rgba(0,0,0,0.22)"/>
-  </svg>
+  <span style="font-size:36px;line-height:1;filter:drop-shadow(0 2px 6px rgba(212,160,60,0.5));">🌾</span>
   <div id="wheat-badge">5</div>
   <div id="wheat-label">Wheat</div>
 </div>
@@ -364,13 +334,13 @@
 const COLORS=['#d4a03c','#4fc38a','#e06060','#7ab3e8','#c07de0','#e0aa60','#60c0d4','#e08090'];
 const STARTING_ELO=1000, K_BASE=32;
 const TIERS=[
-  {name:'Brigand',       min:0,    color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
-  {name:'Settler',       min:1000, color:'#7ab3e8',bg:'rgba(122,179,232,0.15)'},
-  {name:'Trader',        min:1100, color:'#4fc38a',bg:'rgba(79,195,138,0.15)'},
-  {name:'Merchant',      min:1200, color:'#c07de0',bg:'rgba(192,125,224,0.15)'},
-  {name:'Knight',        min:1350, color:'#e0aa60',bg:'rgba(224,170,96,0.15)'},
-  {name:'Warlord',       min:1500, color:'#e06060',bg:'rgba(224,96,96,0.15)'},
-  {name:'Lord of Catan', min:1700, color:'#d4a03c',bg:'rgba(212,160,60,0.25)'},
+  {name:'Brigand',       emoji:'🗡️',  min:0,    color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
+  {name:'Settler',       emoji:'🏠',  min:1000, color:'#7ab3e8',bg:'rgba(122,179,232,0.15)'},
+  {name:'Trader',        emoji:'⚖️',  min:1100, color:'#4fc38a',bg:'rgba(79,195,138,0.15)'},
+  {name:'Merchant',      emoji:'💰',  min:1200, color:'#c07de0',bg:'rgba(192,125,224,0.15)'},
+  {name:'Knight',        emoji:'⚔️',  min:1350, color:'#e0aa60',bg:'rgba(224,170,96,0.15)'},
+  {name:'Warlord',       emoji:'🛡️',  min:1500, color:'#e06060',bg:'rgba(224,96,96,0.15)'},
+  {name:'Lord of Catan', emoji:'👑',  min:1700, color:'#d4a03c',bg:'rgba(212,160,60,0.25)'},
 ];
 function getTier(elo){return TIERS.slice().reverse().find(t=>elo>=t.min)||TIERS[0];}
 
@@ -507,7 +477,7 @@ function renderStats(){
       <div class="player-rank-num ${rc}">${i+1}</div>
       <div style="width:10px;height:10px;border-radius:50%;background:${getPlayerColor(name)};flex-shrink:0;"></div>
       <div class="player-info">
-        <div class="player-name-lb">${name}<span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${tier.name}</span>${trendHtml}</div>
+        <div class="player-name-lb">${name}<span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${tier.emoji} ${tier.name}</span>${trendHtml}</div>
         <div class="player-sub"><span style="color:#6ecf8e;font-weight:500;">${s.wins}W</span> · ${s.games-s.wins}L · ${wPct}% WR · avg ${s.games?(s.totalVP/s.games).toFixed(1):0} VP</div>
       </div>
       <svg class="sparkline" width="80" height="28">${spark}</svg>
@@ -522,7 +492,18 @@ function renderStats(){
       <div class="stat-card"><div class="stat-label">Highest VP</div><div class="stat-value">${highVP}</div></div>
     </div>
     ${topWinner?`<div style="background:rgba(212,160,60,0.08);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);"><span style="font-size:18px;">👑</span><span>Most wins: <strong style="color:var(--gold-light);">${topWinner}</strong> — <strong style="color:#6ecf8e;">${(pm[topWinner]||{wins:0}).wins} wins</strong> from ${(pm[topWinner]||{games:0}).games} games</span></div>`:''}
-    <div class="elo-info"><strong>ELO system:</strong> Start at <strong>1000</strong>. Ratings shift based on expected vs actual finish. Tiers: Brigand → Settler → Trader → Merchant → Knight → Warlord → <strong>Lord of Catan</strong>.</div>
+    <div class="elo-info">
+      <strong>ELO system:</strong> Start at <strong>1000</strong>. Ratings shift based on expected vs actual finish.
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(140,122,106,0.15);border:1px solid rgba(140,122,106,0.3);"><span style="font-size:15px;">🗡️</span><span style="font-weight:700;color:#8c7a6a;font-size:12px;">Brigand</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">&lt; 1000</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(122,179,232,0.15);border:1px solid rgba(122,179,232,0.3);"><span style="font-size:15px;">🏠</span><span style="font-weight:700;color:#7ab3e8;font-size:12px;">Settler</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1000+</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(79,195,138,0.15);border:1px solid rgba(79,195,138,0.3);"><span style="font-size:15px;">⚖️</span><span style="font-weight:700;color:#4fc38a;font-size:12px;">Trader</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1100+</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(192,125,224,0.15);border:1px solid rgba(192,125,224,0.3);"><span style="font-size:15px;">💰</span><span style="font-weight:700;color:#c07de0;font-size:12px;">Merchant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1200+</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(224,170,96,0.15);border:1px solid rgba(224,170,96,0.3);"><span style="font-size:15px;">⚔️</span><span style="font-weight:700;color:#e0aa60;font-size:12px;">Knight</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1350+</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(224,96,96,0.15);border:1px solid rgba(224,96,96,0.3);"><span style="font-size:15px;">🛡️</span><span style="font-weight:700;color:#e06060;font-size:12px;">Warlord</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1500+</span></div>
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(212,160,60,0.25);border:1px solid rgba(212,160,60,0.4);"><span style="font-size:15px;">👑</span><span style="font-weight:700;color:#d4a03c;font-size:12px;">Lord of Catan</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1700+</span></div>
+      </div>
+    </div>
     <div class="card"><div class="card-title">Rankings</div>${rows}</div>`;
 }
 function drawSparkline(data,w,h){
@@ -572,10 +553,10 @@ function renderProfile(){
     <div class="card" style="margin-bottom:1rem;">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem;">
         <div style="width:48px;height:48px;border-radius:50%;background:${getPlayerColor(name)};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#1a1208;">${name[0].toUpperCase()}</div>
-        <div><div style="font-size:18px;font-weight:500;">${name}</div><span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.name}</span></div>
+        <div><div style="font-size:18px;font-weight:500;">${name}</div><span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.emoji} ${tier.name}</span></div>
         <div style="margin-left:auto;text-align:right;"><div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">ELO Rating</div></div>
       </div>
-      ${nextTier?`<div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:5px;"><span>${tier.name}</span><span>${nextTier.name} (${nextTier.min})</span></div><div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${prog}%;background:${tier.color};border-radius:99px;"></div></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${nextTier.min-curElo} ELO to next tier</div></div>`:`<div style="font-size:12px;color:var(--gold);">Maximum tier reached!</div>`}
+      ${nextTier?`<div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:5px;"><span>${tier.emoji} ${tier.name}</span><span>${nextTier.emoji} ${nextTier.name} (${nextTier.min})</span></div><div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${prog}%;background:${tier.color};border-radius:99px;"></div></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${nextTier.min-curElo} ELO to next tier</div></div>`:`<div style="font-size:12px;color:var(--gold);">Maximum tier reached!</div>`}
     </div>
     <div class="stats-grid" style="margin-bottom:1rem;">
       <div class="stat-card"><div class="stat-label">Wins</div><div class="stat-value" style="color:#6ecf8e;">${wins}</div></div>
@@ -666,9 +647,7 @@ function launchConfetti(){
   draw();setTimeout(()=>{done=true;cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height);},3500);
 }
 
-// ===================== THEME =====================
-function toggleTheme(){const l=document.body.classList.toggle('light-mode');document.getElementById('theme-toggle').textContent=l?'🌕':'🌙';localStorage.setItem('catan_theme',l?'light':'dark');}
-if(localStorage.getItem('catan_theme')==='light'){document.body.classList.add('light-mode');document.getElementById('theme-toggle').textContent='🌕';}
+
 
 // ===================== BOUNCY SHEEP =====================
 (function(){
