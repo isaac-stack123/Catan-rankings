@@ -431,6 +431,8 @@ function renderStats(){
   const pm={};
   games.forEach(g=>g.players.forEach(p=>{if(!pm[p.name])pm[p.name]={wins:0,games:0,totalVP:0};pm[p.name].games++;pm[p.name].totalVP+=p.vp;if(p.place===1)pm[p.name].wins++;}));
   const sorted=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
+  const prevElo={};Object.keys(elo).forEach(n=>{const ph=history[n]||[];prevElo[n]=ph.length>=2?ph[ph.length-2].elo:(ph.length===1?STARTING_ELO:elo[n]);});
+  const prevSorted=Object.keys(elo).sort((a,b)=>(prevElo[b]||0)-(prevElo[a]||0));
   const allVPs=games.flatMap(g=>g.players.map(p=>p.vp));
   const avgVP=allVPs.length?(allVPs.reduce((a,b)=>a+b,0)/allVPs.length).toFixed(1):'—';
   const highVP=allVPs.length?Math.max(...allVPs):'—';
@@ -443,8 +445,10 @@ function renderStats(){
     const wPct=s.games?Math.round((s.wins/s.games)*100):0;
     const spark=drawSparkline(pHist.map(h=>h.elo),80,28);
     const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const prevRank=prevSorted.indexOf(name);const rankDelta=prevRank-i;
+    const rankArrow=rankDelta>0?`<span style="font-size:10px;color:#6ecf8e;font-weight:700;">▲${rankDelta}</span>`:rankDelta<0?`<span style="font-size:10px;color:#e07070;font-weight:700;">▼${Math.abs(rankDelta)}</span>`:`<span style="font-size:10px;color:var(--text-muted);">—</span>`;
     return`<div class="player-lb-row">
-      <div class="player-rank-num ${rc}">${i+1}</div>
+      <div class="player-rank-num ${rc}" style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:36px;">${i+1} ${rankArrow}</div>
       <div style="width:10px;height:10px;border-radius:50%;background:${getPlayerColor(name)};flex-shrink:0;"></div>
       <div class="player-info">
         <div class="player-name-lb">${name}<span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${tier.emoji} ${tier.name}</span>${trendHtml}</div>
