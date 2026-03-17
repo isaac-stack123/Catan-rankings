@@ -742,12 +742,12 @@ function launchConfetti(){
   let time=0;
   Object.assign(plane.style,{
     position:'fixed', fontSize:'22px', zIndex:'6',
-    pointerEvents:'none', opacity:'0.6',
+    pointerEvents:'auto', opacity:'0.6', cursor:'pointer',
     filter:'drop-shadow(0 2px 6px rgba(0,0,0,0.4))',
     left:x+'px', top:y+'px',
     transition:'none',
   });
-  document.body.appendChild(plane);
+  plane.addEventListener('click',()=>window.open('https://www.google.com/search?sca_esv=4ae20d8bd47daad1&sxsrf=ANbL-n6zgc1H8-assM_Es2tmq1D77vwQjA:1773758726064&udm=2&fbs=ADc_l-aN0CWEZBOHjofHoaMMDiKpaEWjvZ2Py1XXV8d8KvlI3o6iwGk6Iv1tRbZIBNIVs-5-bUj3iBl-UxHsANYwOkWWQqZAJJdwuRaSoLHfELMHARurXwtwWmcdG4V-LDFDd8ecoEtHpZSRelVfCRq2UKwcWKG3jZWtDKY1abjUi6atsGFRNpwlmGKAQF9AXbF8wg8fYd5JIFkWAi8Mz75HFguCKRmBxQ&q=babadook&sa=X&ved=2ahUKEwij7aKWlqeTAxVlwvACHfSXIIMQtKgLegQIFRAB&biw=1698&bih=1019&dpr=2#sv=CAMSVhoyKhBlLXJDS1FSOVhTMGhwN00yDnRyQ0tRUjlYUzBocDdNOg50ckNLUVI5WFMwaHA3TTIgBCocCgZtb3NhaWMSEGUtdHJDS1FSOVhTMGhwN00YADABGAcgmOuwtQQwAkoIEAIYAiACKAI','_blank'));
   (function animate(){
     time+=0.012;
     x+=vx;
