@@ -636,7 +636,6 @@ function launchConfetti(){
 
 (function(){
   const sheep=document.getElementById('bouncy-sheep');
-  sheep.style.left=x+'px';sheep.style.top=y+'px';animate();
   let x=Math.random()*(window.innerWidth-50),y=Math.random()*(window.innerHeight-50);
   let vx=(0.6+Math.random()*0.5)*(Math.random()<0.5?1:-1),vy=(0.5+Math.random()*0.4)*(Math.random()<0.5?1:-1);
   function animate(){
@@ -653,11 +652,17 @@ function launchConfetti(){
   const wrap=document.getElementById('wheat-bucket-wrap'),badge=document.getElementById('wheat-badge');
   let wheatCount=100,sheepSize=28,exploded=false;
   function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
+  
+  document.getElementById('bouncy-sheep').addEventListener('mouseenter',()=>{
+    if(!exploded&&wheatCount>0){wheatCount--;updateBadge();sheepSize+=8;document.getElementById('bouncy-sheep').style.fontSize=sheepSize+'px';}
+  });
+
   wrap.addEventListener('click',e=>{
     if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
     if(exploded)return;
     spawnWheat(e.clientX,e.clientY);
   });
+ 
   function spawnWheat(sx,sy){
     wheatCount--;updateBadge();
     const w=document.createElement('div');w.textContent='🌾';
