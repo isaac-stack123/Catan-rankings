@@ -636,6 +636,7 @@ function launchConfetti(){
 
 (function(){
   const sheep=document.getElementById('bouncy-sheep');
+  sheep.style.left=x+'px';sheep.style.top=y+'px';animate();
   let x=Math.random()*(window.innerWidth-50),y=Math.random()*(window.innerHeight-50);
   let vx=(0.6+Math.random()*0.5)*(Math.random()<0.5?1:-1),vy=(0.5+Math.random()*0.4)*(Math.random()<0.5?1:-1);
   function animate(){
