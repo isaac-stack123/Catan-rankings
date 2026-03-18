@@ -509,7 +509,7 @@ function renderHistory(){
 }
 async function deleteGame(id){
   const code=prompt('Enter the deletion code:');
-  if(code!=='isaaclordofcatan'){alert('Wrong code. Game not deleted.');return;}
+  if(code!=='isaaclord'){alert('Wrong code. Game not deleted.');return;}
   try{await fetch('/api/games?id='+id,{method:'DELETE'});games=games.filter(g=>g.id!==id);renderHistory();}
   catch(e){alert('Error deleting game. Try again.');}
 }
