@@ -653,9 +653,27 @@ function launchConfetti(){
   let wheatCount=100,sheepSize=28,exploded=false;
   function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
   
-  document.getElementById('bouncy-sheep').addEventListener('mouseenter',()=>{
-    if(!exploded&&wheatCount>0){wheatCount--;updateBadge();sheepSize+=8;document.getElementById('bouncy-sheep').style.fontSize=sheepSize+'px';}
-  });
+  let feedInterval = null;
+const sheepEl = document.getElementById('bouncy-sheep');
+sheepEl.style.pointerEvents = 'auto';
+
+sheepEl.addEventListener('mouseenter', () => {
+  if(exploded) return;
+  feedInterval = setInterval(() => {
+    if(!exploded && wheatCount > 0) {
+      wheatCount--;
+      updateBadge();
+      sheepSize += 3;
+      sheepEl.style.fontSize = sheepSize + 'px';
+    } else {
+      clearInterval(feedInterval);
+    }
+  }, 100);
+});
+
+sheepEl.addEventListener('mouseleave', () => {
+  clearInterval(feedInterval);
+});
 
   wrap.addEventListener('click',e=>{
     if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
