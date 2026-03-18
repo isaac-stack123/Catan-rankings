@@ -506,10 +506,25 @@ function renderHistory(){
     return`<div class="game-item"><div class="game-header"><div><span class="game-date">${g.date}</span>${g.notes?`<span class="game-note" style="margin-left:8px;">— ${g.notes}</span>`:''}</div><button class="btn btn-sm btn-danger" onclick="deleteGame(${g.id})">Delete</button></div><div class="game-results">${pills}</div></div>`;
   }).join('');
 }
-async function deleteGame(id){
-  const code=prompt('Enter the deletion code:');
-  try{await fetch('/api/games?id='+id,{method:'DELETE'});games=games.filter(g=>g.id!==id);renderHistory();}
-  catch(e){alert('Error deleting game. Try again.');}
+async function deleteGame(id) {
+  const code = prompt('Enter the deletion code to delete this game:');
+  if (code === null) return;
+  try {
+    const res = await fetch('/api/games?id=' + id, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: code })
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.error || 'Incorrect code or error.');
+      return;
+    }
+    games = games.filter(g => g.id !== id);
+    renderHistory();
+  } catch(e) {
+    alert('Error deleting game. Try again.');
+  }
 }
 
 function populateProfileSelect(){
