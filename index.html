@@ -407,9 +407,12 @@ function updateQuickAdd(){
   const{elo}=computeAllElo();
   document.getElementById('quick-add-pills').innerHTML=known.map(p=>`<button class="quick-pill" onclick="addPlayerEntry('${p}')">+ ${p} <span style="opacity:0.6;">${elo[p]||STARTING_ELO}</span></button>`).join('');
 }
-async function logGame(){
-  const msg=document.getElementById('log-msg');
-  if(currentEntries.length<2){msg.className='msg error';msg.textContent='Add at least 2 players.';return;}
+async function logGame() {
+  const msg = document.getElementById('log-msg');
+  const pwd = prompt('Enter password to log a game:');
+  if (pwd === null) return;
+  if (pwd !== 'giveisaacore') { msg.className='msg error'; msg.textContent='Incorrect password.'; return; }
+  if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
   if(!currentEntries.find(e=>e.place===1)){msg.className='msg error';msg.textContent='Someone must be in 1st place.';return;}
   const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const notes=document.getElementById('game-notes').value.trim();
