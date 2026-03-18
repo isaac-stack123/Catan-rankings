@@ -410,8 +410,7 @@ function updateQuickAdd(){
 async function logGame() {
   const msg = document.getElementById('log-msg');
   const pwd = prompt('Enter password to log a game:');
-  if (pwd === null) return;
-  if (pwd !== 'giveisaacore') { msg.className='msg error'; msg.textContent='Incorrect password.'; return; }
+  if (pwd === null) return
   if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
   if(!currentEntries.find(e=>e.place===1)){msg.className='msg error';msg.textContent='Someone must be in 1st place.';return;}
   const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -509,7 +508,6 @@ function renderHistory(){
 }
 async function deleteGame(id){
   const code=prompt('Enter the deletion code:');
-  if(code!=='isaaclord'){alert('Wrong code. Game not deleted.');return;}
   try{await fetch('/api/games?id='+id,{method:'DELETE'});games=games.filter(g=>g.id!==id);renderHistory();}
   catch(e){alert('Error deleting game. Try again.');}
 }
