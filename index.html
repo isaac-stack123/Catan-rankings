@@ -418,7 +418,7 @@ async function logGame() {
   const game={id:Date.now(),date:dateVal,notes,players:currentEntries.map(e=>({...e}))};
   msg.className='msg';msg.textContent='Saving...';
   try{
-    const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game})});
+    const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game, password: pwd})});
     if(!res.ok)throw new Error('Failed');
     games.unshift(game);currentEntries=[];document.getElementById('game-notes').value='';
     renderEntries();updateQuickAdd();
