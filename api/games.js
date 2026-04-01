@@ -15,6 +15,20 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: "Incorrect password" });
     }
     await redis.lpush("catan:games", JSON.stringify(game));
+
+    // Send to Google Sheet
+    if (process.env.GOOGLE_SHEET_WEBHOOK) {
+      try {
+        await fetch(process.env.GOOGLE_SHEET_WEBHOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ game })
+        });
+      } catch(e) {
+        console.error('Sheet webhook failed:', e);
+      }
+    }
+
     return res.status(200).json({ success: true, game });
   }
 
