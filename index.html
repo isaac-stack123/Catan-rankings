@@ -331,13 +331,20 @@ function getPlayerColor(name){const all=[...new Set([...getAllPlayers(),...curre
 function calcEloDeltas(players){
   const n=players.length,deltas={};
   players.forEach(p=>deltas[p.name]=0);
+  const maxVP=Math.max(...players.map(p=>p.vp||0)||[1]);
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
     const a=players[i],b=players[j];
     const Ea=1/(1+Math.pow(10,(b.eloAtTime-a.eloAtTime)/400)),Eb=1-Ea;
     let Sa,Sb;
     if(a.place<b.place){Sa=1;Sb=0;}else if(a.place>b.place){Sa=0;Sb=1;}else{Sa=0.5;Sb=0.5;}
     const Ka=getK(a.gamesPlayed||0),Kb=getK(b.gamesPlayed||0);
-    deltas[a.name]+=Ka*(Sa-Ea);deltas[b.name]+=Kb*(Sb-Eb);
+    // VP modifier: closer to winner's VP = smaller loss, further = bigger loss
+    const vpModA=0.5+0.5*((a.vp||0)/Math.max(maxVP,1));
+    const vpModB=0.5+0.5*((b.vp||0)/Math.max(maxVP,1));
+    const rawA=Ka*(Sa-Ea),rawB=Kb*(Sb-Eb);
+    // Buff wins, nerf losses asymmetrically
+    deltas[a.name]+=rawA>=0?rawA*1.3*vpModA:rawA*0.7*vpModA;
+    deltas[b.name]+=rawB>=0?rawB*1.3*vpModB:rawB*0.7*vpModB;
   }
   Object.keys(deltas).forEach(k=>deltas[k]=Math.round(deltas[k]));return deltas;
 }
