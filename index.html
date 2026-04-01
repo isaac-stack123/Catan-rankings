@@ -596,7 +596,48 @@ function renderChart(){
   const{elo,history}=computeAllElo(),players=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
   if(!players.length)return;
   const W=740,H=260,padL=44,padR=10,padT=12,padB=36,iw=W-padL-padR,ih=H-padT-padB;
-  const datasets=players.map(name=>({name,color:getPlayerColor(name),values:[STARTING_ELO,...(history[name]||[]).map(h=>h.elo
+  const datasets=players.map(name=>({name,color:getPlayerColor(name),values:[STARTING_ELO,...(history[name]||[]).map(h=>h.elo)]}));
+  const allVals=datasets.flatMap(d=>d.values),minV=Math.min(...allVals)-30,maxV=Math.max(...allVals)+30,range=maxV-minV||1;
+  const maxG=Math.max(...datasets.map(d=>d.values.length-1));
+  const px=(i,len)=>(padL+(i/Math.max(len-1,1))*iw).toFixed(1),py=v=>(padT+ih-((v-minV)/range)*ih).toFixed(1);
+
+  if(!window._chartFilter) window._chartFilter = null;
+
+  function drawChart(){
+    const active = window._chartFilter;
+    let g='';
+    for(let i=0;i<=5;i++){const v=minV+(range*i/5),y=parseFloat(py(v)).toFixed(1);g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(212,160,60,0.08)" stroke-width="1"/><text x="${padL-5}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="#6b5c42">${Math.round(v)}</text>`;}
+    g+=`<line x1="${padL}" y1="${py(STARTING_ELO)}" x2="${W-padR}" y2="${py(STARTING_ELO)}" stroke="rgba(212,160,60,0.22)" stroke-width="1" stroke-dasharray="5,3"/>`;
+    let xl=`<text x="${padL}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text>`;
+    if(maxG>0){xl+=`<text x="${(padL+iw).toFixed(1)}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${maxG}</text>`;if(maxG>=4){const mid=Math.round(maxG/2);xl+=`<text x="${(padL+(mid/maxG)*iw).toFixed(1)}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${mid}</text>`;}}
+    let lines='';
+    datasets.forEach(d=>{
+      if(d.values.length<2)return;
+      const isActive=!active||active===d.name;
+      const opacity=isActive?'0.9':'0.08';
+      const pts=d.values.map((v,i)=>`${px(i,d.values.length)},${py(v)}`).join(' ');
+      const lx=parseFloat(px(d.values.length-1,d.values.length)),ly=parseFloat(py(d.values[d.values.length-1]));
+      lines+=`<polyline points="${pts}" fill="none" stroke="${d.color}" stroke-width="${isActive?2.5:1.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${opacity}"/>`;
+      if(isActive){lines+=`<circle cx="${lx}" cy="${ly}" r="4" fill="${d.color}"/><text x="${(lx+7).toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="11" fill="${d.color}" font-weight="500">${d.name}</text>`;}
+    });
+    svgEl.innerHTML=g+lines+xl;
+  }
+
+  drawChart();
+
+  legendEl.innerHTML=datasets.map(d=>{
+    const curElo=elo[d.name],tier=getTier(curElo);
+    const isActive=!window._chartFilter||window._chartFilter===d.name;
+    return`<div style="display:flex;align-items:center;gap:6px;cursor:pointer;opacity:${isActive?1:0.4};transition:opacity 0.15s;" onclick="
+      window._chartFilter = window._chartFilter==='${d.name}' ? null : '${d.name}';
+      renderChart();
+    ">
+      <div style="width:20px;height:3px;background:${d.color};border-radius:2px;"></div>
+      <span style="font-size:13px;color:var(--text-dim);">${d.name}</span>
+      <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:10px;padding:2px 7px;">${curElo}</span>
+    </div>`;
+  }).join('');
+}
 
 (function(){
   const msg='Welcome Settler',el=document.getElementById('splash-text'),splash=document.getElementById('splash');let i=0;
