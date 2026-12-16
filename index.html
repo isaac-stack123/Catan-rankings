@@ -709,7 +709,7 @@ function renderChart(){
 
 function showSeasonAlert(){
   const box=document.getElementById('season-alert'),el=document.getElementById('season-alert-text');
-  const chars=Array.from('ALERT 🚨 A NEW SEASON IS BEGINNING 1/1/2027. END MESSAGE');let i=0;
+  const chars=Array.from('ALERT 🚨 A NEW SEASON IS BEGINNING 1/1/2027 AT 00:00:00 EST. END MESSAGE');let i=0;
   box.hidden=false;
   fetch(BOOM_GIF).then(r=>r.ok?r.blob():null).then(b=>{boomBlob=b;}).catch(()=>{});
   (function type(){if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}else setTimeout(explodeSeasonAlert,900);})();
