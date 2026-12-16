@@ -355,7 +355,17 @@ const TIERS=[
 function getTier(elo){return TIERS.slice().reverse().find(t=>elo>=t.min)||TIERS[0];}
 
 let games=[],currentEntries=[];
-async function loadGames(){try{const r=await fetch('/api/games');const d=await r.json();games=d.games||[];}catch(e){games=[];}}
+const cleanName=n=>String(n).trim().replace(/\s+/g,' ');
+const nameKey=n=>cleanName(n).toLowerCase();
+let nameCanon={};
+// Merge names that differ only by case/spacing under their most-used spelling (ties keep the oldest)
+function canonicalizeNames(){
+  const counts={};
+  [...games].reverse().forEach(g=>g.players.forEach(p=>{const s=cleanName(p.name),c=counts[nameKey(s)]||(counts[nameKey(s)]={});c[s]=(c[s]||0)+1;}));
+  nameCanon={};Object.entries(counts).forEach(([k,c])=>{nameCanon[k]=Object.keys(c).reduce((a,b)=>c[b]>c[a]?b:a);});
+  games=games.map(g=>({...g,players:g.players.map(p=>({...p,name:nameCanon[nameKey(p.name)]}))}));
+}
+async function loadGames(){try{const r=await fetch('/api/games');const d=await r.json();games=d.games||[];}catch(e){games=[];}canonicalizeNames();}
 async function saveGames(){}
 function getAllPlayers(){const s=new Set();games.forEach(g=>g.players.forEach(p=>s.add(p.name)));return[...s].sort();}
 function getPlayerColor(name){const all=[...new Set([...getAllPlayers(),...currentEntries.map(e=>e.name)])].sort();return COLORS[all.indexOf(name)%COLORS.length];}
@@ -429,8 +439,8 @@ function switchTab(tab){
 
 function addPlayerEntry(n){
   const input=document.getElementById('new-player-name');
-  const name=(n||input.value).trim();
-  if(!name||currentEntries.find(e=>e.name===name)){input.value='';return;}
+  const raw=cleanName(n||input.value),name=nameCanon[nameKey(raw)]||raw;
+  if(!raw||currentEntries.find(e=>nameKey(e.name)===nameKey(name))){input.value='';return;}
   currentEntries.push({name,place:currentEntries.length+1,vp:10});input.value='';renderEntries();updateQuickAdd();
 }
 function removeEntry(name){currentEntries=currentEntries.filter(e=>e.name!==name);renderEntries();updateQuickAdd();}
@@ -484,7 +494,7 @@ async function logGame() {
     const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game, password: pwd})});
     if(!res.ok)throw new Error('Failed');
     const saved=(await res.json()).game||game;
-    games.unshift(saved);currentEntries=[];document.getElementById('game-notes').value='';
+    games.unshift(saved);canonicalizeNames();currentEntries=[];document.getElementById('game-notes').value='';
     renderEntries();updateQuickAdd();
     msg.className='msg success';msg.textContent='Game logged! ELO updated.';
     launchConfetti();setTimeout(()=>{msg.textContent='';},2800);

@@ -17,6 +17,26 @@ export default async function handler(req, res) {
     if (password !== process.env.LOG_PASSWORD) {
       return res.status(401).json({ error: "Incorrect password" });
     }
+    // Store names under the spelling already used, ignoring case and extra spaces
+    const clean = (n) => String(n || "").trim().replace(/\s+/g, " ");
+    const existing = (await redis.lrange("catan:games", 0, -1)).map((g) => (typeof g === "string" ? JSON.parse(g) : g));
+    const counts = {};
+    existing.reverse().forEach((g) => (g.players || []).forEach((p) => {
+      const s = clean(p.name), k = s.toLowerCase();
+      (counts[k] ||= {})[s] = (counts[k][s] || 0) + 1;
+    }));
+    const canon = (n) => {
+      const c = counts[clean(n).toLowerCase()];
+      return c ? Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a)) : clean(n);
+    };
+    if (!Array.isArray(game.players) || game.players.some((p) => !clean(p.name))) {
+      return res.status(400).json({ error: "Every player needs a name" });
+    }
+    game.players = game.players.map((p) => ({ ...p, name: canon(p.name) }));
+    const keys = game.players.map((p) => p.name.toLowerCase());
+    if (new Set(keys).size !== keys.length) {
+      return res.status(400).json({ error: "The same player is listed twice" });
+    }
     const now = Date.now();
     game.id = now;
     game.date = new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
