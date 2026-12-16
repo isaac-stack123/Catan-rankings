@@ -116,10 +116,14 @@
   #season-alert[hidden] { display: none; }
   .sa-box { background: #000; border: 1px solid #00ff41; box-shadow: 0 0 24px rgba(0,255,65,0.35); max-width: 640px; width: 100%; font-family: 'Courier New', monospace; color: #00ff41; }
   .sa-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid rgba(0,255,65,0.4); font-size: 12px; letter-spacing: 0.15em; }
-  .sa-bar button { background: none; border: none; color: #00ff41; font-family: inherit; font-size: 12px; letter-spacing: 0.1em; cursor: pointer; padding: 2px 4px; }
-  .sa-bar button:hover, .sa-bar button:focus-visible { text-shadow: 0 0 8px #00ff41; outline: 1px dashed #00ff41; }
   .sa-body { padding: 22px 18px 26px; font-size: clamp(16px,3.4vw,26px); letter-spacing: 0.15em; line-height: 1.5; min-height: 3.2em; }
   .sa-cursor { display: inline-block; width: 2px; height: 1.1em; background: #00ff41; margin-left: 3px; vertical-align: middle; animation: blink 0.7s step-end infinite; }
+  .sa-shake { animation: sa-shake 0.45s linear; }
+  @keyframes sa-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px) rotate(-1deg); } 40% { transform: translate(6px,-3px) rotate(1deg); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(4px,2px); } }
+  .sa-shard { position: fixed; z-index: 9999; background: #00ff41; box-shadow: 0 0 8px #00ff41; pointer-events: none; animation: sa-fly 0.9s cubic-bezier(0.1,0.8,0.3,1) forwards; }
+  @keyframes sa-fly { to { transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(0.2); opacity: 0; } }
+  .sa-boom { position: fixed; z-index: 9999; font-size: 120px; line-height: 1; pointer-events: none; transform: translate(-50%,-50%) scale(0.2); animation: sa-boom 0.8s ease-out forwards; }
+  @keyframes sa-boom { 50% { transform: translate(-50%,-50%) scale(1.6); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } }
   #wheat-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(212,160,60,0.65); font-family: 'DM Sans', sans-serif; font-weight: 600; }
 </style>
 </head>
@@ -144,9 +148,9 @@
 <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
 
 <!-- SEASON ALERT -->
-<div id="season-alert" hidden role="alertdialog" aria-labelledby="season-alert-text" onclick="if(event.target===this)closeSeasonAlert()">
+<div id="season-alert" hidden role="alert" aria-live="assertive">
   <div class="sa-box">
-    <div class="sa-bar"><span>&gt; SYSTEM BROADCAST</span><button id="season-alert-close" onclick="closeSeasonAlert()">[ X ] CLOSE</button></div>
+    <div class="sa-bar"><span>&gt; SYSTEM BROADCAST</span></div>
     <div class="sa-body"><span id="season-alert-text"></span><span class="sa-cursor"></span></div>
   </div>
 </div>
@@ -700,11 +704,28 @@ function renderChart(){
 function showSeasonAlert(){
   const box=document.getElementById('season-alert'),el=document.getElementById('season-alert-text');
   const chars=Array.from('ALERT 🚨 A NEW SEASON IS BEGINNING 1/1/2027. END MESSAGE');let i=0;
-  box.hidden=false;document.getElementById('season-alert-close').focus();
-  (function type(){if(box.hidden)return;if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}})();
+  box.hidden=false;
+  (function type(){if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}else setTimeout(explodeSeasonAlert,900);})();
 }
-function closeSeasonAlert(){document.getElementById('season-alert').hidden=true;}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSeasonAlert();});
+function explodeSeasonAlert(){
+  const box=document.getElementById('season-alert'),card=box.querySelector('.sa-box');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){box.hidden=true;return;}
+  card.classList.add('sa-shake');
+  setTimeout(()=>{
+    const r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const boom=document.createElement('div');boom.className='sa-boom';boom.textContent='💥';
+    boom.style.left=cx+'px';boom.style.top=cy+'px';document.body.appendChild(boom);
+    for(let k=0;k<32;k++){
+      const s=document.createElement('div'),a=Math.random()*Math.PI*2,d=120+Math.random()*Math.max(innerWidth,innerHeight)*0.5,sz=6+Math.random()*14;
+      s.className='sa-shard';
+      Object.assign(s.style,{left:(cx+(Math.random()-0.5)*r.width)+'px',top:(cy+(Math.random()-0.5)*r.height)+'px',width:sz+'px',height:sz+'px'});
+      s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+      document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+    }
+    box.hidden=true;card.classList.remove('sa-shake');
+    setTimeout(()=>boom.remove(),850);
+  },450);
+}
 
 (async function init(){
   await loadGames();
