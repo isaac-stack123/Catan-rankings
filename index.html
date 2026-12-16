@@ -712,9 +712,12 @@ function showSeasonAlert(){
   const chars=Array.from('ALERT 🚨 A NEW SEASON IS BEGINNING 1/1/2027 AT 00:00:00 EST. END MESSAGE');let i=0;
   box.hidden=false;
   fetch(BOOM_GIF).then(r=>r.ok?r.blob():null).then(b=>{boomBlob=b;}).catch(()=>{});
+  fetch(NUKE_GIF).then(r=>r.ok?r.blob():null).then(b=>{nukeBlob=b&&b.type.startsWith('image/')?b:null;}).catch(()=>{});
   (function type(){if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}else setTimeout(explodeSeasonAlert,900);})();
 }
 const BOOM_GIF='Explode%20Blow%20Up%20GIF.gif',BOOM_GIF_MS=1140;let boomBlob=null;
+// Optional follow-up clip; set NUKE_GIF_MS to the GIF's full length once nuke.gif is added
+const NUKE_GIF='nuke.gif',NUKE_GIF_MS=4000;let nukeBlob=null;
 function explodeSeasonAlert(){
   const box=document.getElementById('season-alert'),card=box.querySelector('.sa-box');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){box.hidden=true;return;}
@@ -737,7 +740,13 @@ function explodeSeasonAlert(){
     }
     box.hidden=true;card.classList.remove('sa-shake');
     setTimeout(()=>{flash.remove();boom.remove();},1650);
-    setTimeout(()=>{house.style.opacity='0';setTimeout(()=>{house.remove();if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);},700);},BOOM_GIF_MS*2);
+    const fadeOut=()=>{house.style.opacity='0';setTimeout(()=>{house.remove();if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);},700);};
+    setTimeout(()=>{
+      if(!nukeBlob)return fadeOut();
+      if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
+      img.src=URL.createObjectURL(nukeBlob);
+      setTimeout(fadeOut,NUKE_GIF_MS);
+    },BOOM_GIF_MS);
   },450);
 }
 
