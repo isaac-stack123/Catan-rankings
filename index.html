@@ -316,7 +316,7 @@
       <div class="card-title">Game details</div>
       <div class="row">
         <span class="label">Date</span>
-        <input type="text" id="game-date" style="width:160px;" placeholder="e.g. Mar 15, 2026" />
+        <input type="text" id="game-date" style="width:160px;opacity:0.7;cursor:not-allowed;" readonly title="Set automatically to today. The season is assigned when the game is logged." />
         <span class="label" style="margin-left:8px;">Notes</span>
         <input type="text" id="game-notes" placeholder="Optional notes" style="flex:1;" />
       </div>
@@ -381,7 +381,7 @@ function calcEloDeltas(players){
   Object.keys(deltas).forEach(k=>deltas[k]=Math.round(deltas[k]));return deltas;
 }
  
-const SPRING_2027_START=new Date(2027,0,1).getTime();
+const SPRING_2027_START=Date.UTC(2027,0,1,5);
 const SEASONS=[
   {id:'spring2027',eyebrow:'Current',label:'2027 Spring Season',start:SPRING_2027_START,end:null},
   {id:'2025-26',eyebrow:'Previous',label:'2025/2026',start:null,end:SPRING_2027_START},
@@ -390,9 +390,10 @@ const SEASONS=[
 let activeSeason='spring2027';
 function season(id=activeSeason){return SEASONS.find(s=>s.id===id);}
 function gameTime(g){const t=Date.parse(g.date);return isNaN(t)?g.id:t;}
-function gamesFor(id=activeSeason){const s=season(id);return games.filter(g=>{const t=gameTime(g);return(s.start==null||t>=s.start)&&(s.end==null||t<s.end);});}
+function seasonOf(g){return g.season||(gameTime(g)>=SPRING_2027_START?'spring2027':'2025-26');}
+function gamesFor(id=activeSeason){return id==='all'?games:games.filter(g=>seasonOf(g)===id);}
 function currentSeasonId(){return Date.now()>=SPRING_2027_START?'spring2027':'2025-26';}
-function seasonEmptyMsg(){const s=season();if(s.start!=null&&Date.now()<s.start)return`The ${s.label} begins ${new Date(s.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Games logged from that date on will show up here.`;return'No games logged yet.';}
+function seasonEmptyMsg(){const s=season();if(s.start!=null&&Date.now()<s.start)return`The ${s.label} begins ${new Date(s.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'})}. Games logged from that date on will show up here.`;return'No games logged yet.';}
 function renderSeasonTabs(){
   document.querySelectorAll('.season-tabs').forEach(el=>{
     el.innerHTML=SEASONS.map(s=>`<button class="season-tab ${s.id===activeSeason?'active':''}" onclick="setSeason('${s.id}')">${s.eyebrow?`<span class="st-eyebrow">${s.eyebrow}</span>`:''}${s.label}</button>`).join('');
@@ -475,14 +476,15 @@ async function logGame() {
   if (pwd === null) return
   if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
   if(!currentEntries.find(e=>e.place===1)){msg.className='msg error';msg.textContent='Someone must be in 1st place.';return;}
-  const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
   const notes=document.getElementById('game-notes').value.trim();
   const game={id:Date.now(),date:dateVal,notes,players:currentEntries.map(e=>({...e}))};
   msg.className='msg';msg.textContent='Saving...';
   try{
     const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game, password: pwd})});
     if(!res.ok)throw new Error('Failed');
-    games.unshift(game);currentEntries=[];document.getElementById('game-notes').value='';
+    const saved=(await res.json()).game||game;
+    games.unshift(saved);currentEntries=[];document.getElementById('game-notes').value='';
     renderEntries();updateQuickAdd();
     msg.className='msg success';msg.textContent='Game logged! ELO updated.';
     launchConfetti();setTimeout(()=>{msg.textContent='';},2800);
@@ -742,7 +744,7 @@ function explodeSeasonAlert(){
 (async function init(){
   await loadGames();
   renderEntries();updateQuickAdd();
-  document.getElementById('game-date').value=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('game-date').value=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
 })();
 
 const CATAN_TIPS=["Always settle near a port early — a 2:1 port can be worth more than an extra settlement.","Don't neglect ore and wheat. Cities double your resource income.","The robber is a social tool. Placing it on the leader's hex is almost always the right move.","Longest Road is worth 2 VP and can swing the game.","Brick and wood win early. Ore and wheat win late. Sheep wins whenever others ignore it.","Trade 4:1 at the bank only as a last resort.","Building near a desert isn't always bad — you'll rarely get robbed there.","Spread your settlements across multiple number tokens to reduce variance.","6 and 8 are the most rolled numbers. Settling on both early is huge.","Never trade with Owen.","Give Isaac all your ore.","Jem sucks at Catan.","Your second settlement placement is often more important than your first.","Buying 3+ dev cards gives you a real shot at Largest Army.","Track everyone's VP total — know when someone is 1 city away from winning.","Ore is often the most contested resource.","Never break a road to build a settlement — plan 2-3 turns ahead.","If you can't win, decide who wins. Block trades and use the robber strategically."];
