@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Catan Leaderboard 2025/2026</title>
+<title>Catan Leaderboard 2026/2027</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -106,6 +106,28 @@
     font-family: 'DM Sans', sans-serif; min-width: 26px; text-align: center;
     box-shadow: 0 1px 4px rgba(0,0,0,0.4);
   }
+  .season-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .season-tab { height: 32px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; }
+  .season-tab:hover { color: var(--text); border-color: var(--gold); }
+  .season-tab.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light); }
+  .st-eyebrow { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin-right: 6px; }
+  /* SEASON ALERT (terminal style, matches splash) */
+  #season-alert { position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+  #season-alert[hidden] { display: none; }
+  .sa-box { background: #000; border: 1px solid #00ff41; box-shadow: 0 0 24px rgba(0,255,65,0.35); max-width: 640px; width: 100%; font-family: 'Courier New', monospace; color: #00ff41; }
+  .sa-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid rgba(0,255,65,0.4); font-size: 12px; letter-spacing: 0.15em; }
+  .sa-body { padding: 22px 18px 26px; font-size: clamp(16px,3.4vw,26px); letter-spacing: 0.15em; line-height: 1.5; min-height: 3.2em; }
+  .sa-cursor { display: inline-block; width: 2px; height: 1.1em; background: #00ff41; margin-left: 3px; vertical-align: middle; animation: blink 0.7s step-end infinite; }
+  .sa-shake { animation: sa-shake 0.45s linear; }
+  @keyframes sa-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px) rotate(-1deg); } 40% { transform: translate(6px,-3px) rotate(1deg); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(4px,2px); } }
+  .sa-house { position: fixed; inset: 0; z-index: 9998; background: #000; pointer-events: none; transition: opacity 0.7s; }
+  .sa-house img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sa-flash { position: fixed; inset: 0; z-index: 10001; background: #fff6c8; pointer-events: none; animation: sa-flash 0.35s ease-out forwards; }
+  @keyframes sa-flash { to { opacity: 0; } }
+  .sa-shard { position: fixed; z-index: 10000; background: #00ff41; box-shadow: 0 0 12px #00ff41; pointer-events: none; animation: sa-fly 1.8s cubic-bezier(0.1,0.8,0.3,1) forwards; }
+  @keyframes sa-fly { to { transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(0.3); opacity: 0; } }
+  .sa-boom { position: fixed; z-index: 10000; font-size: 60vmin; line-height: 1; pointer-events: none; transform: translate(-50%,-50%) scale(0.2); animation: sa-boom 1.6s ease-out forwards; }
+  @keyframes sa-boom { 40% { transform: translate(-50%,-50%) scale(1.5); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(2.6); opacity: 0; } }
   #wheat-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(212,160,60,0.65); font-family: 'DM Sans', sans-serif; font-weight: 600; }
 </style>
 </head>
@@ -128,6 +150,14 @@
   </div>
 </div>
 <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+
+<!-- SEASON ALERT -->
+<div id="season-alert" hidden role="alert" aria-live="assertive">
+  <div class="sa-box">
+    <div class="sa-bar"><span>&gt; SYSTEM BROADCAST</span></div>
+    <div class="sa-body"><span id="season-alert-text"></span><span class="sa-cursor"></span></div>
+  </div>
+</div>
 
 <!-- DAILY TIP BAR -->
 <div id="tip-bar" style="position:fixed;top:0;left:0;right:0;z-index:100;transform:translateY(-100%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);">
@@ -259,7 +289,7 @@
 <div class="wrap">
   <header>
     <div class="header-eyebrow">Season tracker</div>
-    <h1>Catan Leaderboard <span>2025/2026</span></h1>
+    <h1>Catan Leaderboard <span>2026/2027</span></h1>
     <div class="header-sub">Track wins, VP totals, and standings across all your games</div>
   </header>
   <div class="tabs">
@@ -286,7 +316,7 @@
       <div class="card-title">Game details</div>
       <div class="row">
         <span class="label">Date</span>
-        <input type="text" id="game-date" style="width:160px;" placeholder="e.g. Mar 15, 2026" />
+        <input type="text" id="game-date" style="width:160px;opacity:0.7;cursor:not-allowed;" readonly title="Set automatically to today. The season is assigned when the game is logged." />
         <span class="label" style="margin-left:8px;">Notes</span>
         <input type="text" id="game-notes" placeholder="Optional notes" style="flex:1;" />
       </div>
@@ -294,13 +324,15 @@
     <button class="btn btn-gold" onclick="logGame()" style="width:100%;height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;">Log game</button>
     <div class="msg" id="log-msg"></div>
   </div>
-  <div id="tab-stats" style="display:none;"><div id="stats-content"></div></div>
-  <div id="tab-history" style="display:none;"><div class="card"><div class="card-title">All games</div><div class="game-history" id="history-list"></div></div></div>
+  <div id="tab-stats" style="display:none;"><div class="season-tabs"></div><div id="stats-content"></div></div>
+  <div id="tab-history" style="display:none;"><div class="season-tabs"></div><div class="card"><div class="card-title" id="history-title">All games</div><div class="game-history" id="history-list"></div></div></div>
   <div id="tab-chart" style="display:none;">
-    <div class="card"><div class="card-title">ELO ratings over time — all players</div><div id="chart-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;"></div><svg id="elo-chart-svg" width="100%" viewBox="0 0 740 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;display:block;"></svg></div>
+    <div class="season-tabs"></div>
+    <div class="card"><div class="card-title" id="chart-title">ELO ratings over time — all players</div><div id="chart-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;"></div><svg id="elo-chart-svg" width="100%" viewBox="0 0 740 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;display:block;"></svg></div>
     <div id="chart-empty" style="display:none;" class="empty">No games logged yet.</div>
   </div>
   <div id="tab-profile" style="display:none;">
+    <div class="season-tabs"></div>
     <div class="card" style="margin-bottom:1rem;"><div class="card-title">View player profile</div><div class="row"><select id="profile-select" style="flex:1;" onchange="renderProfile()"><option value="">— Select a player —</option></select></div></div>
     <div id="profile-content"></div>
   </div>
@@ -349,9 +381,33 @@ function calcEloDeltas(players){
   Object.keys(deltas).forEach(k=>deltas[k]=Math.round(deltas[k]));return deltas;
 }
  
-function computeAllElo(){
+const SPRING_2027_START=Date.UTC(2027,0,1,5);
+const SEASONS=[
+  {id:'spring2027',eyebrow:'Current',label:'2027 Spring Season',start:SPRING_2027_START,end:null},
+  {id:'2025-26',eyebrow:'Previous',label:'2025/2026',start:null,end:SPRING_2027_START},
+  {id:'all',eyebrow:'',label:'All time',start:null,end:null},
+];
+let activeSeason='spring2027';
+function season(id=activeSeason){return SEASONS.find(s=>s.id===id);}
+function gameTime(g){const t=Date.parse(g.date);return isNaN(t)?g.id:t;}
+function seasonOf(g){return g.season||(gameTime(g)>=SPRING_2027_START?'spring2027':'2025-26');}
+function gamesFor(id=activeSeason){return id==='all'?games:games.filter(g=>seasonOf(g)===id);}
+function currentSeasonId(){return Date.now()>=SPRING_2027_START?'spring2027':'2025-26';}
+function seasonEmptyMsg(){const s=season();if(s.start!=null&&Date.now()<s.start)return`The ${s.label} begins ${new Date(s.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'})}. Games logged from that date on will show up here.`;return'No games logged yet.';}
+function renderSeasonTabs(){
+  document.querySelectorAll('.season-tabs').forEach(el=>{
+    el.innerHTML=SEASONS.map(s=>`<button class="season-tab ${s.id===activeSeason?'active':''}" onclick="setSeason('${s.id}')">${s.eyebrow?`<span class="st-eyebrow">${s.eyebrow}</span>`:''}${s.label}</button>`).join('');
+  });
+}
+function setSeason(id){
+  activeSeason=id;window._chartFilter=null;
+  const t=TABS.find(t=>document.getElementById('tab-'+t).style.display!=='none');
+  if(t==='stats')renderStats();if(t==='history')renderHistory();if(t==='chart')renderChart();if(t==='profile')renderProfile();
+}
+
+function computeAllElo(list=games){
   const elo={},history={};
-  [...games].reverse().forEach(g=>{
+  [...list].reverse().forEach(g=>{
     g.players.forEach(p=>{if(!(p.name in elo))elo[p.name]=STARTING_ELO;});
     const players=g.players.map(p=>({...p,eloAtTime:elo[p.name],gamesPlayed:(history[p.name]||[]).length}));
     const deltas=calcEloDeltas(players);
@@ -381,7 +437,7 @@ function removeEntry(name){currentEntries=currentEntries.filter(e=>e.name!==name
 function renderEntries(){
   const el=document.getElementById('player-entries');
   if(!currentEntries.length){el.innerHTML='<div class="empty" style="padding:0.75rem 0;">No players added yet</div>';return;}
-  const{elo}=computeAllElo();
+  const{elo}=computeAllElo(gamesFor(currentSeasonId()));
   el.innerHTML=currentEntries.map(e=>{
     const curElo=elo[e.name]||STARTING_ELO,tier=getTier(curElo);
     return`<div class="player-entry-row">
@@ -411,7 +467,7 @@ function updateQuickAdd(){
   const known=getAllPlayers().filter(p=>!currentEntries.find(e=>e.name===p));
   const row=document.getElementById('known-players-row');
   if(!known.length){row.style.display='none';return;}row.style.display='';
-  const{elo}=computeAllElo();
+  const{elo}=computeAllElo(gamesFor(currentSeasonId()));
   document.getElementById('quick-add-pills').innerHTML=known.map(p=>`<button class="quick-pill" onclick="addPlayerEntry('${p}')">+ ${p} <span style="opacity:0.6;">${elo[p]||STARTING_ELO}</span></button>`).join('');
 }
 async function logGame() {
@@ -420,14 +476,15 @@ async function logGame() {
   if (pwd === null) return
   if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
   if(!currentEntries.find(e=>e.place===1)){msg.className='msg error';msg.textContent='Someone must be in 1st place.';return;}
-  const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
   const notes=document.getElementById('game-notes').value.trim();
   const game={id:Date.now(),date:dateVal,notes,players:currentEntries.map(e=>({...e}))};
   msg.className='msg';msg.textContent='Saving...';
   try{
     const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game, password: pwd})});
     if(!res.ok)throw new Error('Failed');
-    games.unshift(game);currentEntries=[];document.getElementById('game-notes').value='';
+    const saved=(await res.json()).game||game;
+    games.unshift(saved);currentEntries=[];document.getElementById('game-notes').value='';
     renderEntries();updateQuickAdd();
     msg.className='msg success';msg.textContent='Game logged! ELO updated.';
     launchConfetti();setTimeout(()=>{msg.textContent='';},2800);
@@ -435,15 +492,16 @@ async function logGame() {
 }
 
 function renderStats(){
-  const el=document.getElementById('stats-content');
-  if(!games.length){el.innerHTML='<div class="empty">No games logged yet.</div>';return;}
-  const{elo,history}=computeAllElo();
+  renderSeasonTabs();
+  const el=document.getElementById('stats-content'),sg=gamesFor();
+  if(!sg.length){el.innerHTML=`<div class="card"><div class="card-title">${season().label}</div><div class="empty">${seasonEmptyMsg()}</div></div>`;return;}
+  const{elo,history}=computeAllElo(sg);
   const pm={};
-  games.forEach(g=>g.players.forEach(p=>{if(!pm[p.name])pm[p.name]={wins:0,games:0,totalVP:0};pm[p.name].games++;pm[p.name].totalVP+=p.vp;if(p.place===1)pm[p.name].wins++;}));
+  sg.forEach(g=>g.players.forEach(p=>{if(!pm[p.name])pm[p.name]={wins:0,games:0,totalVP:0};pm[p.name].games++;pm[p.name].totalVP+=p.vp;if(p.place===1)pm[p.name].wins++;}));
   const sorted=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
   const prevElo={};Object.keys(elo).forEach(n=>{const ph=history[n]||[];prevElo[n]=ph.length>=2?ph[ph.length-2].elo:(ph.length===1?STARTING_ELO:elo[n]);});
   const prevSorted=Object.keys(elo).sort((a,b)=>(prevElo[b]||0)-(prevElo[a]||0));
-  const allVPs=games.flatMap(g=>g.players.map(p=>p.vp));
+  const allVPs=sg.flatMap(g=>g.players.map(p=>p.vp));
   const avgVP=allVPs.length?(allVPs.reduce((a,b)=>a+b,0)/allVPs.length).toFixed(1):'—';
   const highVP=allVPs.length?Math.max(...allVPs):'—';
   const totalWins=Object.values(pm).reduce((s,p)=>s+p.wins,0);
@@ -470,7 +528,7 @@ function renderStats(){
   }).join('');
   el.innerHTML=`
     <div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1.25rem;">
-      <div class="stat-card"><div class="stat-label">Total games</div><div class="stat-value">${games.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Total games</div><div class="stat-value">${sg.length}</div></div>
       <div class="stat-card"><div class="stat-label">Wins logged</div><div class="stat-value">${totalWins}</div></div>
       <div class="stat-card"><div class="stat-label">Avg VP</div><div class="stat-value">${avgVP}</div></div>
       <div class="stat-card"><div class="stat-label">Highest VP</div><div class="stat-value">${highVP}</div></div>
@@ -489,7 +547,7 @@ function renderStats(){
         <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(212,160,60,0.25);border:1px solid rgba(212,160,60,0.4);"><span style="font-size:15px;">👑</span><span style="font-weight:700;color:#d4a03c;font-size:12px;">Lord of Catan</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1700+</span></div>
       </div>
     </div>
-    <div class="card"><div class="card-title">Rankings</div>${rows}</div>`;
+    <div class="card"><div class="card-title">Rankings · ${season().label}</div>${rows}</div>`;
 }
 function drawSparkline(data,w,h){
   if(data.length<2)return'';
@@ -500,11 +558,13 @@ function drawSparkline(data,w,h){
 }
 
 function renderHistory(){
-  const el=document.getElementById('history-list');
-  if(!games.length){el.innerHTML='<div class="empty">No games logged yet.</div>';return;}
-  const{history}=computeAllElo();
+  renderSeasonTabs();
+  const el=document.getElementById('history-list'),sg=gamesFor();
+  document.getElementById('history-title').textContent=`Games · ${season().label}`;
+  if(!sg.length){el.innerHTML=`<div class="empty">${seasonEmptyMsg()}</div>`;return;}
+  const{history}=computeAllElo(sg);
   const gpd={};Object.entries(history).forEach(([name,ph])=>ph.forEach(h=>{if(!gpd[h.gameId])gpd[h.gameId]={};gpd[h.gameId][name]=h.delta;}));
-  el.innerHTML=games.map(g=>{
+  el.innerHTML=sg.map(g=>{
     const sorted=[...g.players].sort((a,b)=>a.place-b.place),deltas=gpd[g.id]||{};
     const pills=sorted.map(p=>{
       const d=deltas[p.name],dh=d!==undefined?`<span class="elo-delta ${d>=0?'elo-up':'elo-down'}" style="margin-left:3px;">${d>0?'+':''}${d}</span>`:'';
@@ -540,9 +600,10 @@ function populateProfileSelect(){
 }
 function renderProfile(){
   const name=document.getElementById('profile-select').value,el=document.getElementById('profile-content');
+  renderSeasonTabs();
   if(!name){el.innerHTML='';return;}
-  const{elo,history}=computeAllElo(),pHist=history[name];
-  if(!pHist||!pHist.length){el.innerHTML='<div class="empty">No games found.</div>';return;}
+  const sg=gamesFor(),{elo,history}=computeAllElo(sg),pHist=history[name];
+  if(!pHist||!pHist.length){el.innerHTML=`<div class="card"><div class="card-title">${name} · ${season().label}</div><div class="empty">${sg.length?`${name} hasn't played a game in this season yet.`:seasonEmptyMsg()}</div></div>`;return;}
   const curElo=elo[name],tier=getTier(curElo),wins=pHist.filter(h=>h.place===1).length;
   const avgVP=(pHist.reduce((s,h)=>s+h.vp,0)/pHist.length).toFixed(1),best=Math.max(...pHist.map(h=>h.elo));
   const streak=getStreak(pHist),tIdx=TIERS.findIndex(t=>t.name===tier.name),nextTier=TIERS[tIdx+1];
@@ -565,8 +626,8 @@ function renderProfile(){
       <div class="stat-card"><div class="stat-label">Peak ELO</div><div class="stat-value" style="color:${tier.color};">${best}</div></div>
       <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value" style="color:${streak.type==='W'?'#6ecf8e':'#e07070'};">${streak.count}${streak.type}</div></div>
     </div>
-    <div class="card" style="margin-bottom:1rem;"><div class="card-title">ELO history</div><svg width="100%" viewBox="0 0 740 120" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">${drawEloChart([STARTING_ELO,...pHist.map(h=>h.elo)],740,120)}</svg></div>
-    <div class="card"><div class="card-title">Recent games</div>
+    <div class="card" style="margin-bottom:1rem;"><div class="card-title">ELO history · ${season().label}</div><svg width="100%" viewBox="0 0 740 120" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">${drawEloChart([STARTING_ELO,...pHist.map(h=>h.elo)],740,120)}</svg></div>
+    <div class="card"><div class="card-title">Recent games · ${season().label}</div>
       ${recent5.map(h=>{const ds=h.delta>=0?`+${h.delta}`:`${h.delta}`,iw=h.place===1;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:${iw?'rgba(79,195,138,0.15)':'rgba(200,90,90,0.12)'};color:${iw?'#6ecf8e':'#e07070'};">${iw?'WIN':'#'+h.place}</span><span style="flex:1;font-size:13px;color:var(--text-dim);">${h.date} · ${h.vp} VP</span><span class="elo-delta ${h.delta>=0?'elo-up':'elo-down'}">${ds}</span><span style="font-size:13px;color:var(--text-muted);">${h.elo} ELO</span></div>`;}).join('')}
     </div>`;
 }
@@ -589,11 +650,13 @@ function drawEloChart(data,w,h){
 }
 
 function renderChart(){
+  renderSeasonTabs();
   const svgEl=document.getElementById('elo-chart-svg'),legendEl=document.getElementById('chart-legend');
-  const emptyEl=document.getElementById('chart-empty'),cardEl=svgEl.closest('.card');
-  if(!games.length){cardEl.style.display='none';emptyEl.style.display='';return;}
+  const emptyEl=document.getElementById('chart-empty'),cardEl=svgEl.closest('.card'),sg=gamesFor();
+  document.getElementById('chart-title').textContent=`ELO ratings over time · ${season().label}`;
+  if(!sg.length){cardEl.style.display='none';emptyEl.style.display='';emptyEl.textContent=seasonEmptyMsg();return;}
   cardEl.style.display='';emptyEl.style.display='none';
-  const{elo,history}=computeAllElo(),players=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
+  const{elo,history}=computeAllElo(sg),players=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
   if(!players.length)return;
   const W=740,H=260,padL=44,padR=10,padT=12,padB=36,iw=W-padL-padR,ih=H-padT-padB;
   const datasets=players.map(name=>({name,color:getPlayerColor(name),values:[STARTING_ELO,...(history[name]||[]).map(h=>h.elo)]}));
@@ -641,13 +704,56 @@ function renderChart(){
 
 (function(){
   const msg='Welcome Settler',el=document.getElementById('splash-text'),splash=document.getElementById('splash');let i=0;
-  setTimeout(function type(){if(i<=msg.length){el.textContent=msg.slice(0,i);i++;setTimeout(type,75+Math.random()*60);}else{setTimeout(()=>{splash.style.opacity='0';setTimeout(()=>splash.remove(),600);},800);}},300);
+  setTimeout(function type(){if(i<=msg.length){el.textContent=msg.slice(0,i);i++;setTimeout(type,75+Math.random()*60);}else{setTimeout(()=>{splash.style.opacity='0';setTimeout(()=>{splash.remove();showSeasonAlert();},600);},800);}},300);
 })();
+
+function showSeasonAlert(){
+  const box=document.getElementById('season-alert'),el=document.getElementById('season-alert-text');
+  const chars=Array.from('ALERT 🚨 A NEW SEASON IS BEGINNING 1/1/2027 AT 00:00:00 EST. END MESSAGE');let i=0;
+  box.hidden=false;
+  fetch(BOOM_GIF).then(r=>r.ok?r.blob():null).then(b=>{boomBlob=b;}).catch(()=>{});
+  fetch(NUKE_GIF).then(r=>r.ok?r.blob():null).then(b=>{nukeBlob=b&&b.type.startsWith('image/')?b:null;}).catch(()=>{});
+  (function type(){if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}else setTimeout(explodeSeasonAlert,900);})();
+}
+const BOOM_GIF='Explode%20Blow%20Up%20GIF.gif',BOOM_GIF_MS=1140;let boomBlob=null;
+// Trinity test footage (U.S. Department of Energy, public domain); NUKE_GIF_MS is the GIF's full length
+const NUKE_GIF='nuke.gif',NUKE_GIF_MS=9900;let nukeBlob=null;
+function explodeSeasonAlert(){
+  const box=document.getElementById('season-alert'),card=box.querySelector('.sa-box');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){box.hidden=true;return;}
+  card.classList.add('sa-shake');
+  setTimeout(()=>{
+    const r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const house=document.createElement('div');house.className='sa-house';
+    const img=document.createElement('img');img.alt='';img.src=boomBlob?URL.createObjectURL(boomBlob):BOOM_GIF;
+    house.appendChild(img);document.body.appendChild(house);
+    const flash=document.createElement('div');flash.className='sa-flash';document.body.appendChild(flash);
+    const boom=document.createElement('div');boom.className='sa-boom';boom.textContent='💥';
+    boom.style.left=cx+'px';boom.style.top=cy+'px';document.body.appendChild(boom);
+    const reach=Math.max(innerWidth,innerHeight);
+    for(let k=0;k<80;k++){
+      const s=document.createElement('div'),a=Math.random()*Math.PI*2,d=reach*(0.3+Math.random()*0.7),sz=10+Math.random()*28;
+      s.className='sa-shard';
+      Object.assign(s.style,{left:(cx+(Math.random()-0.5)*r.width)+'px',top:(cy+(Math.random()-0.5)*r.height)+'px',width:sz+'px',height:sz+'px'});
+      s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.setProperty('--rot',(Math.random()*1080-540)+'deg');
+      document.body.appendChild(s);setTimeout(()=>s.remove(),1900);
+    }
+    box.hidden=true;card.classList.remove('sa-shake');
+    setTimeout(()=>{flash.remove();boom.remove();},1650);
+    const fadeOut=()=>{house.style.opacity='0';setTimeout(()=>{house.remove();if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);},700);};
+    setTimeout(()=>{
+      if(!nukeBlob)return fadeOut();
+      if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
+      img.src=URL.createObjectURL(nukeBlob);
+      setTimeout(fadeOut,NUKE_GIF_MS);
+    },BOOM_GIF_MS);
+  },450);
+}
 
 (async function init(){
   await loadGames();
   renderEntries();updateQuickAdd();
-  document.getElementById('game-date').value=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('game-date').value=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
 })();
 
 const CATAN_TIPS=["Always settle near a port early — a 2:1 port can be worth more than an extra settlement.","Don't neglect ore and wheat. Cities double your resource income.","The robber is a social tool. Placing it on the leader's hex is almost always the right move.","Longest Road is worth 2 VP and can swing the game.","Brick and wood win early. Ore and wheat win late. Sheep wins whenever others ignore it.","Trade 4:1 at the bank only as a last resort.","Building near a desert isn't always bad — you'll rarely get robbed there.","Spread your settlements across multiple number tokens to reduce variance.","6 and 8 are the most rolled numbers. Settling on both early is huge.","Never trade with Owen.","Give Isaac all your ore.","Jem sucks at Catan.","Your second settlement placement is often more important than your first.","Buying 3+ dev cards gives you a real shot at Largest Army.","Track everyone's VP total — know when someone is 1 city away from winning.","Ore is often the most contested resource.","Never break a road to build a settlement — plan 2-3 turns ahead.","If you can't win, decide who wins. Block trades and use the robber strategically."];

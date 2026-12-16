@@ -1,6 +1,9 @@
 import { Redis } from "@upstash/redis";
 const redis = Redis.fromEnv();
 
+// Midnight Jan 1, 2027 US Eastern
+const SPRING_2027_START = Date.UTC(2027, 0, 1, 5);
+
 export default async function handler(req, res) {
   if (req.method === "GET") {
     const raw = await redis.lrange("catan:games", 0, 199);
@@ -14,6 +17,10 @@ export default async function handler(req, res) {
     if (password !== process.env.LOG_PASSWORD) {
       return res.status(401).json({ error: "Incorrect password" });
     }
+    const now = Date.now();
+    game.id = now;
+    game.date = new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+    game.season = now >= SPRING_2027_START ? "spring2027" : "2025-26";
     await redis.lpush("catan:games", JSON.stringify(game));
 
     // Send to Google Sheet
