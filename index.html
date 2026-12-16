@@ -8,33 +8,122 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #1a1208; --surface: #231a0e; --surface2: #2e2210;
-    --border: rgba(212,160,60,0.18); --border2: rgba(212,160,60,0.35);
-    --gold: #d4a03c; --gold-light: #f0c96a; --gold-dim: rgba(212,160,60,0.12);
-    --text: #f5ead4; --text-dim: #9c8a6a; --text-muted: #6b5c42;
-    --radius: 10px; --radius-lg: 14px;
+    --bg: #1a1208;
+    --surface: #231a0e;
+    --surface2: #2e2210;
+    --border: rgba(212,160,60,0.18);
+    --border2: rgba(212,160,60,0.35);
+    --gold: #d4a03c;
+    --gold-light: #f0c96a;
+    --gold-dim: rgba(212,160,60,0.12);
+    --text: #f5ead4;
+    --text-dim: #9c8a6a;
+    --text-muted: #6b5c42;
+    --red: #c0392b;
+    --green: #27613a;
+    --radius: 10px;
+    --radius-lg: 14px;
   }
-  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; position: relative; }
-  #catan-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.55; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+  }
+  #catan-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+  }
   .wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 0 1.25rem 3rem; }
-  header { text-align: center; padding: 2.5rem 0 2rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
-  .header-eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; font-weight: 500; }
-  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(28px,5vw,48px); font-weight: 900; color: var(--text); line-height: 1.1; }
+  header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
   header h1 span { color: var(--gold); }
-  .header-sub { margin-top: 0.5rem; font-size: 14px; color: var(--text-dim); }
+  .header-sub {
+    margin-top: 0.5rem;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .sync-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0.4rem 0 0.8rem;
+    min-height: 24px;
+  }
+  #sync-status {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: color 0.2s;
+  }
   .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: var(--surface); border-radius: var(--radius); padding: 4px; border: 1px solid var(--border); }
-  .tab { flex: 1; height: 36px; border: none; background: transparent; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; border-radius: 7px; font-weight: 500; transition: all 0.15s; }
+  .tab {
+    flex: 1; height: 36px; border: none; background: transparent;
+    color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    cursor: pointer; border-radius: 7px; font-weight: 500; transition: all 0.15s;
+  }
   .tab:hover { color: var(--text); background: var(--surface2); }
   .tab.active { background: var(--gold); color: #1a1208; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .card-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 1rem; }
-  input[type=text], input[type=number], select { height: 38px; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 0 12px; outline: none; transition: border-color 0.15s; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-weight: 500; margin-bottom: 1rem;
+  }
+  input[type=text], input[type=number], select {
+    height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 0 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
   input[type=text]:focus, input[type=number]:focus, select:focus { border-color: var(--gold); }
   input::placeholder { color: var(--text-muted); }
   select option { background: var(--surface2); }
   .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
   .label { font-size: 13px; color: var(--text-dim); white-space: nowrap; }
-  .btn { height: 38px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--border2); background: transparent; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .btn {
+    height: 38px; padding: 0 16px;
+    border-radius: var(--radius); border: 1px solid var(--border2);
+    background: transparent; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  }
   .btn:hover { background: var(--surface2); border-color: var(--gold); }
   .btn:active { transform: scale(0.97); }
   .btn-gold { background: var(--gold); color: #1a1208; border-color: var(--gold); font-weight: 700; }
@@ -47,12 +136,61 @@
   .place-select { width: 64px; }
   .vp-input { width: 64px; }
   .color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .delete-btn { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text-muted); font-size: 14px; transition: all 0.15s; }
+  .delete-btn {
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    background: transparent; cursor: pointer; color: var(--text-muted); font-size: 14px;
+    transition: all 0.15s;
+  }
   .delete-btn:hover { background: rgba(200,60,60,0.1); color: #e07070; border-color: rgba(200,60,60,0.4); }
-  .stats-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
   .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
   .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 4px; }
   .stat-value { font-size: 26px; font-weight: 700; color: var(--gold-light); font-family: 'Playfair Display', serif; }
+  .leaderboard { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .leaderboard th {
+    text-align: left; font-size: 11px; font-weight: 500; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 6px 10px; border-bottom: 1px solid var(--border);
+  }
+  .leaderboard td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .leaderboard tr:last-child td { border-bottom: none; }
+  .leaderboard tbody tr:hover td { background: var(--gold-dim); }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700;
+    background: var(--surface2); color: var(--text-muted);
+  }
+  .rank-1 { background: rgba(212,160,60,0.25); color: var(--gold-light); border: 1px solid rgba(212,160,60,0.4); }
+  .rank-2 { background: rgba(180,180,190,0.12); color: #c8c8d8; border: 1px solid rgba(180,180,190,0.25); }
+  .rank-3 { background: rgba(180,90,40,0.18); color: #e0a080; border: 1px solid rgba(180,90,40,0.3); }
+  .win-rate-bar { display: flex; align-items: center; gap: 8px; }
+  .bar-bg { flex: 1; height: 5px; background: var(--surface2); border-radius: 99px; overflow: hidden; min-width: 60px; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--gold); }
+  .game-history { max-height: 400px; overflow-y: auto; }
+  .game-history::-webkit-scrollbar { width: 4px; }
+  .game-history::-webkit-scrollbar-track { background: transparent; }
+  .game-history::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+  .game-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .game-item:last-child { border-bottom: none; }
+  .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .game-date { font-size: 13px; font-weight: 500; color: var(--text); }
+  .game-note { font-size: 12px; color: var(--text-dim); }
+  .game-results { display: flex; flex-wrap: wrap; gap: 6px; }
+  .result-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text-dim);
+  }
+  .winner-pill { background: rgba(212,160,60,0.15); border-color: rgba(212,160,60,0.4); color: var(--gold-light); }
+  .elo-delta { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+  .elo-up { background: rgba(78,180,100,0.18); color: #6ecf8e; }
+  .elo-down { background: rgba(200,60,60,0.15); color: #e07070; }
+  .tier-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
   .player-lb-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .player-lb-row:last-child { border-bottom: none; }
   .player-rank-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: var(--text-muted); min-width: 28px; text-align: center; }
@@ -65,177 +203,325 @@
   .player-elo { text-align: right; }
   .elo-num { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--gold-light); }
   .elo-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
-  .elo-delta { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-  .elo-up { background: rgba(78,180,100,0.18); color: #6ecf8e; }
-  .elo-down { background: rgba(200,60,60,0.15); color: #e07070; }
-  .tier-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.04em; text-transform: uppercase; }
   .sparkline { display: block; }
-  .quick-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px dashed var(--border2); background: transparent; color: var(--text-dim); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.12s; }
+  .quick-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; padding: 4px 10px; border-radius: 99px;
+    border: 1px dashed var(--border2); background: transparent; color: var(--text-dim);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.12s;
+  }
   .quick-pill:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
   .empty { font-size: 14px; color: var(--text-muted); padding: 1.5rem 0; text-align: center; }
   .msg { font-size: 13px; min-height: 18px; margin-top: 8px; }
   .msg.success { color: #6ecf8e; }
   .msg.error { color: #e07070; }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
   .elo-info { background: rgba(212,160,60,0.07); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 12px; color: var(--text-dim); line-height: 1.6; margin-bottom: 1rem; }
   .elo-info strong { color: var(--gold); }
-  .game-history { max-height: 400px; overflow-y: auto; }
-  .game-history::-webkit-scrollbar { width: 4px; }
-  .game-history::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
-  .game-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
-  .game-item:last-child { border-bottom: none; }
-  .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .game-date { font-size: 13px; font-weight: 500; color: var(--text); }
-  .game-note { font-size: 12px; color: var(--text-dim); }
-  .game-results { display: flex; flex-wrap: wrap; gap: 6px; }
-  .result-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-dim); }
-  .winner-pill { background: rgba(212,160,60,0.15); border-color: rgba(212,160,60,0.4); color: var(--gold-light); }
-  @media (max-width:560px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .player-lb-row .sparkline { display: none; } }
-  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
-  #bouncy-sheep { position: fixed; font-size: 28px; z-index: 10; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); transition: font-size 0.4s cubic-bezier(0.34,1.56,0.64,1), filter 0.3s; }
-  /* WHEAT BUCKET */
-  #wheat-bucket-wrap {
-    position: fixed; bottom: 5.5rem; right: 1.4rem; z-index: 200;
-    cursor: pointer; user-select: none;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    transition: transform 0.15s;
+  @media (max-width: 560px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .player-lb-row .sparkline { display: none; }
   }
-  #wheat-bucket-wrap:hover { transform: scale(1.08); }
-  #wheat-badge {
-    background: #d4a03c; color: #1a1208; border-radius: 99px;
-    padding: 2px 9px; font-size: 11px; font-weight: 700;
-    font-family: 'DM Sans', sans-serif; min-width: 26px; text-align: center;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  }
-  #wheat-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(212,160,60,0.65); font-family: 'DM Sans', sans-serif; font-weight: 600; }
 </style>
 </head>
 <body>
-
-<canvas id="confetti-canvas"></canvas>
-<div id="bouncy-sheep">🐑</div>
-
-<!-- WHEAT BUCKET -->
-<div id="wheat-bucket-wrap" title="Click to grab wheat and feed the sheep!">
-  <span style="font-size:36px;line-height:1;filter:drop-shadow(0 2px 6px rgba(212,160,60,0.5));">🌾</span>
-  <div id="wheat-badge">100</div>
-  <div id="wheat-label">Wheat</div>
-</div>
-
-<!-- SPLASH -->
-<div id="splash" style="position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;transition:opacity 0.6s ease;">
-  <div style="font-family:'Courier New',monospace;font-size:clamp(18px,4vw,32px);color:#00ff41;letter-spacing:0.15em;display:flex;align-items:center;">
-    <span id="splash-text"></span><span style="display:inline-block;width:2px;height:1.2em;background:#00ff41;margin-left:3px;animation:blink 0.7s step-end infinite;vertical-align:middle;"></span>
-  </div>
-</div>
-<style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
-
-<!-- DAILY TIP BAR -->
-<div id="tip-bar" style="position:fixed;top:0;left:0;right:0;z-index:100;transform:translateY(-100%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);">
-  <div style="background:#231a0e;border-bottom:1px solid rgba(212,160,60,0.35);padding:10px 1.25rem;display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto;">
-    <span style="font-size:16px;flex-shrink:0;">🎲</span>
-    <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#d4a03c;font-weight:500;flex-shrink:0;">Daily Tip</span>
-    <span id="tip-text" style="font-size:13px;color:#f5ead4;flex:1;line-height:1.5;"></span>
-    <button onclick="closeTip()" style="background:none;border:none;color:#6b5c42;cursor:pointer;font-size:18px;padding:0 0 0 8px;line-height:1;flex-shrink:0;">✕</button>
-  </div>
-</div>
-
-<!-- BACKGROUND SVG -->
 <svg id="catan-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Forest hexes -->
   <polygon points="80,60 117,80 117,120 80,140 43,120 43,80" fill="#1a3d1a" stroke="#2d5a2d" stroke-width="2"/>
-  <polygon points="80,72 88,92 72,92" fill="#2d7a2d"/><polygon points="80,80 90,100 70,100" fill="#1f5c1f"/><rect x="77" y="100" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <polygon points="80,72 88,92 72,92" fill="#2d7a2d"/>
+  <polygon points="80,80 90,100 70,100" fill="#1f5c1f"/>
+  <rect x="77" y="100" width="6" height="10" fill="#5c3d1a" rx="1"/>
   <polygon points="210,30 247,50 247,90 210,110 173,90 173,50" fill="#1a3d1a" stroke="#2d5a2d" stroke-width="2"/>
-  <polygon points="210,42 218,62 202,62" fill="#2d7a2d"/><polygon points="210,50 220,70 200,70" fill="#1f5c1f"/><rect x="207" y="70" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <polygon points="210,42 218,62 202,62" fill="#2d7a2d"/>
+  <polygon points="210,50 220,70 200,70" fill="#1f5c1f"/>
+  <rect x="207" y="70" width="6" height="10" fill="#5c3d1a" rx="1"/>
   <polygon points="1320,80 1357,100 1357,140 1320,160 1283,140 1283,100" fill="#1a3d1a" stroke="#2d5a2d" stroke-width="2"/>
-  <polygon points="1320,92 1328,112 1312,112" fill="#2d7a2d"/><polygon points="1320,100 1330,120 1310,120" fill="#1f5c1f"/><rect x="1317" y="120" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <polygon points="1320,92 1328,112 1312,112" fill="#2d7a2d"/>
+  <polygon points="1320,100 1330,120 1310,120" fill="#1f5c1f"/>
+  <rect x="1317" y="120" width="6" height="10" fill="#5c3d1a" rx="1"/>
   <polygon points="70,780 107,800 107,840 70,860 33,840 33,800" fill="#1a3d1a" stroke="#2d5a2d" stroke-width="2"/>
-  <polygon points="70,792 78,812 62,812" fill="#2d7a2d"/><polygon points="70,800 80,820 60,820" fill="#1f5c1f"/><rect x="67" y="820" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <polygon points="70,792 78,812 62,812" fill="#2d7a2d"/>
+  <polygon points="70,800 80,820 60,820" fill="#1f5c1f"/>
+  <rect x="67" y="820" width="6" height="10" fill="#5c3d1a" rx="1"/>
   <polygon points="1330,750 1367,770 1367,810 1330,830 1293,810 1293,770" fill="#1a3d1a" stroke="#2d5a2d" stroke-width="2"/>
-  <polygon points="1330,762 1338,782 1322,782" fill="#2d7a2d"/><polygon points="1330,770 1340,790 1320,790" fill="#1f5c1f"/><rect x="1327" y="790" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <polygon points="1330,762 1338,782 1322,782" fill="#2d7a2d"/>
+  <polygon points="1330,770 1340,790 1320,790" fill="#1f5c1f"/>
+  <rect x="1327" y="790" width="6" height="10" fill="#5c3d1a" rx="1"/>
+  <!-- Pasture hexes -->
   <polygon points="320,80 357,100 357,140 320,160 283,140 283,100" fill="#2a5c1a" stroke="#3d7a2d" stroke-width="2"/>
-  <ellipse cx="320" cy="125" rx="16" ry="11" fill="#e8e0c8"/><ellipse cx="310" cy="120" rx="9" ry="8" fill="#e8e0c8"/><ellipse cx="330" cy="120" rx="9" ry="8" fill="#e8e0c8"/>
-  <circle cx="306" cy="118" r="5" fill="#e8e0c8"/><circle cx="320" cy="115" r="5" fill="#e8e0c8"/><circle cx="334" cy="118" r="5" fill="#e8e0c8"/>
-  <rect x="308" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="316" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="324" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="332" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/>
-  <ellipse cx="306" cy="116" rx="5" ry="6" fill="#d4c8a8"/><circle cx="304" cy="115" r="1" fill="#333"/><circle cx="308" cy="115" r="1" fill="#333"/>
+  <ellipse cx="320" cy="125" rx="16" ry="11" fill="#e8e0c8"/>
+  <ellipse cx="310" cy="120" rx="9" ry="8" fill="#e8e0c8"/>
+  <ellipse cx="330" cy="120" rx="9" ry="8" fill="#e8e0c8"/>
+  <circle cx="306" cy="118" r="5" fill="#e8e0c8"/>
+  <circle cx="320" cy="115" r="5" fill="#e8e0c8"/>
+  <circle cx="334" cy="118" r="5" fill="#e8e0c8"/>
+  <rect x="308" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="316" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="324" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="332" y="134" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <ellipse cx="306" cy="116" rx="5" ry="6" fill="#d4c8a8"/>
+  <circle cx="304" cy="115" r="1" fill="#333"/>
+  <circle cx="308" cy="115" r="1" fill="#333"/>
   <polygon points="1100,60 1137,80 1137,120 1100,140 1063,120 1063,80" fill="#2a5c1a" stroke="#3d7a2d" stroke-width="2"/>
-  <ellipse cx="1100" cy="105" rx="16" ry="11" fill="#e8e0c8"/><ellipse cx="1090" cy="100" rx="9" ry="8" fill="#e8e0c8"/><ellipse cx="1110" cy="100" rx="9" ry="8" fill="#e8e0c8"/>
-  <circle cx="1086" cy="98" r="5" fill="#e8e0c8"/><circle cx="1100" cy="95" r="5" fill="#e8e0c8"/><circle cx="1114" cy="98" r="5" fill="#e8e0c8"/>
-  <rect x="1088" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="1096" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="1104" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="1112" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/>
-  <ellipse cx="1086" cy="96" rx="5" ry="6" fill="#d4c8a8"/><circle cx="1084" cy="95" r="1" fill="#333"/><circle cx="1088" cy="95" r="1" fill="#333"/>
+  <ellipse cx="1100" cy="105" rx="16" ry="11" fill="#e8e0c8"/>
+  <ellipse cx="1090" cy="100" rx="9" ry="8" fill="#e8e0c8"/>
+  <ellipse cx="1110" cy="100" rx="9" ry="8" fill="#e8e0c8"/>
+  <circle cx="1086" cy="98" r="5" fill="#e8e0c8"/>
+  <circle cx="1100" cy="95" r="5" fill="#e8e0c8"/>
+  <circle cx="1114" cy="98" r="5" fill="#e8e0c8"/>
+  <rect x="1088" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="1096" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="1104" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="1112" y="114" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <ellipse cx="1086" cy="96" rx="5" ry="6" fill="#d4c8a8"/>
+  <circle cx="1084" cy="95" r="1" fill="#333"/>
+  <circle cx="1088" cy="95" r="1" fill="#333"/>
   <polygon points="200,820 237,840 237,880 200,900 163,880 163,840" fill="#2a5c1a" stroke="#3d7a2d" stroke-width="2"/>
-  <ellipse cx="200" cy="865" rx="16" ry="11" fill="#e8e0c8"/><ellipse cx="190" cy="860" rx="9" ry="8" fill="#e8e0c8"/><ellipse cx="210" cy="860" rx="9" ry="8" fill="#e8e0c8"/>
-  <circle cx="186" cy="858" r="5" fill="#e8e0c8"/><circle cx="200" cy="855" r="5" fill="#e8e0c8"/><circle cx="214" cy="858" r="5" fill="#e8e0c8"/>
-  <rect x="188" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="196" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="204" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/><rect x="212" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <ellipse cx="200" cy="865" rx="16" ry="11" fill="#e8e0c8"/>
+  <ellipse cx="190" cy="860" rx="9" ry="8" fill="#e8e0c8"/>
+  <ellipse cx="210" cy="860" rx="9" ry="8" fill="#e8e0c8"/>
+  <circle cx="186" cy="858" r="5" fill="#e8e0c8"/>
+  <circle cx="200" cy="855" r="5" fill="#e8e0c8"/>
+  <circle cx="214" cy="858" r="5" fill="#e8e0c8"/>
+  <rect x="188" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="196" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="204" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <rect x="212" y="874" width="4" height="8" fill="#8c7a5a" rx="1"/>
+  <!-- Fields hexes -->
   <polygon points="520,40 557,60 557,100 520,120 483,100 483,60" fill="#7a5c10" stroke="#a07820" stroke-width="2"/>
-  <line x1="505" y1="108" x2="505" y2="72" stroke="#c8a030" stroke-width="2"/><ellipse cx="505" cy="70" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,505,70)"/><ellipse cx="500" cy="75" rx="4" ry="7" fill="#c09820" transform="rotate(15,500,75)"/>
-  <line x1="520" y1="108" x2="520" y2="68" stroke="#c8a030" stroke-width="2"/><ellipse cx="520" cy="66" rx="5" ry="9" fill="#d4aa30"/><ellipse cx="515" cy="72" rx="4" ry="7" fill="#c09820" transform="rotate(15,515,72)"/>
-  <line x1="535" y1="108" x2="535" y2="72" stroke="#c8a030" stroke-width="2"/><ellipse cx="535" cy="70" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,535,70)"/><ellipse cx="540" cy="75" rx="4" ry="7" fill="#c09820" transform="rotate(-15,540,75)"/>
+  <line x1="505" y1="108" x2="505" y2="72" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="505" cy="70" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,505,70)"/>
+  <ellipse cx="500" cy="75" rx="4" ry="7" fill="#c09820" transform="rotate(15,500,75)"/>
+  <line x1="520" y1="108" x2="520" y2="68" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="520" cy="66" rx="5" ry="9" fill="#d4aa30"/>
+  <ellipse cx="515" cy="72" rx="4" ry="7" fill="#c09820" transform="rotate(15,515,72)"/>
+  <line x1="535" y1="108" x2="535" y2="72" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="535" cy="70" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,535,70)"/>
+  <ellipse cx="540" cy="75" rx="4" ry="7" fill="#c09820" transform="rotate(-15,540,75)"/>
   <polygon points="1200,800 1237,820 1237,860 1200,880 1163,860 1163,820" fill="#7a5c10" stroke="#a07820" stroke-width="2"/>
-  <line x1="1185" y1="868" x2="1185" y2="832" stroke="#c8a030" stroke-width="2"/><ellipse cx="1185" cy="830" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,1185,830)"/>
-  <line x1="1200" y1="868" x2="1200" y2="828" stroke="#c8a030" stroke-width="2"/><ellipse cx="1200" cy="826" rx="5" ry="9" fill="#d4aa30"/>
-  <line x1="1215" y1="868" x2="1215" y2="832" stroke="#c8a030" stroke-width="2"/><ellipse cx="1215" cy="830" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,1215,830)"/>
+  <line x1="1185" y1="868" x2="1185" y2="832" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="1185" cy="830" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,1185,830)"/>
+  <line x1="1200" y1="868" x2="1200" y2="828" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="1200" cy="826" rx="5" ry="9" fill="#d4aa30"/>
+  <line x1="1215" y1="868" x2="1215" y2="832" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="1215" cy="830" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,1215,830)"/>
   <polygon points="700,20 737,40 737,80 700,100 663,80 663,40" fill="#7a5c10" stroke="#a07820" stroke-width="2"/>
-  <line x1="685" y1="88" x2="685" y2="52" stroke="#c8a030" stroke-width="2"/><ellipse cx="685" cy="50" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,685,50)"/>
-  <line x1="700" y1="88" x2="700" y2="48" stroke="#c8a030" stroke-width="2"/><ellipse cx="700" cy="46" rx="5" ry="9" fill="#d4aa30"/>
-  <line x1="715" y1="88" x2="715" y2="52" stroke="#c8a030" stroke-width="2"/><ellipse cx="715" cy="50" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,715,50)"/>
+  <line x1="685" y1="88" x2="685" y2="52" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="685" cy="50" rx="5" ry="9" fill="#d4aa30" transform="rotate(-10,685,50)"/>
+  <line x1="700" y1="88" x2="700" y2="48" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="700" cy="46" rx="5" ry="9" fill="#d4aa30"/>
+  <line x1="715" y1="88" x2="715" y2="52" stroke="#c8a030" stroke-width="2"/>
+  <ellipse cx="715" cy="50" rx="5" ry="9" fill="#d4aa30" transform="rotate(10,715,50)"/>
+  <!-- Hills hexes -->
   <polygon points="900,50 937,70 937,110 900,130 863,110 863,70" fill="#6b2a10" stroke="#8c3a18" stroke-width="2"/>
-  <rect x="868" y="75" width="20" height="8" fill="#a04020" rx="1"/><rect x="892" y="75" width="20" height="8" fill="#a04020" rx="1"/>
-  <rect x="878" y="87" width="20" height="8" fill="#a04020" rx="1"/><rect x="902" y="87" width="14" height="8" fill="#a04020" rx="1"/>
-  <rect x="868" y="99" width="20" height="8" fill="#a04020" rx="1"/><rect x="892" y="99" width="20" height="8" fill="#a04020" rx="1"/><rect x="878" y="111" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="868" y="75" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="892" y="75" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="878" y="87" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="902" y="87" width="14" height="8" fill="#a04020" rx="1"/>
+  <rect x="868" y="99" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="892" y="99" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="878" y="111" width="20" height="8" fill="#a04020" rx="1"/>
   <polygon points="1220,200 1257,220 1257,260 1220,280 1183,260 1183,220" fill="#6b2a10" stroke="#8c3a18" stroke-width="2"/>
-  <rect x="1188" y="225" width="20" height="8" fill="#a04020" rx="1"/><rect x="1212" y="225" width="20" height="8" fill="#a04020" rx="1"/>
-  <rect x="1198" y="237" width="20" height="8" fill="#a04020" rx="1"/><rect x="1222" y="237" width="14" height="8" fill="#a04020" rx="1"/>
-  <rect x="1188" y="249" width="20" height="8" fill="#a04020" rx="1"/><rect x="1212" y="249" width="20" height="8" fill="#a04020" rx="1"/><rect x="1198" y="261" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1188" y="225" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1212" y="225" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1198" y="237" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1222" y="237" width="14" height="8" fill="#a04020" rx="1"/>
+  <rect x="1188" y="249" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1212" y="249" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="1198" y="261" width="20" height="8" fill="#a04020" rx="1"/>
   <polygon points="160,300 197,320 197,360 160,380 123,360 123,320" fill="#6b2a10" stroke="#8c3a18" stroke-width="2"/>
-  <rect x="128" y="325" width="20" height="8" fill="#a04020" rx="1"/><rect x="152" y="325" width="20" height="8" fill="#a04020" rx="1"/>
-  <rect x="138" y="337" width="20" height="8" fill="#a04020" rx="1"/><rect x="162" y="337" width="14" height="8" fill="#a04020" rx="1"/>
-  <rect x="128" y="349" width="20" height="8" fill="#a04020" rx="1"/><rect x="152" y="349" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="128" y="325" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="152" y="325" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="138" y="337" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="162" y="337" width="14" height="8" fill="#a04020" rx="1"/>
+  <rect x="128" y="349" width="20" height="8" fill="#a04020" rx="1"/>
+  <rect x="152" y="349" width="20" height="8" fill="#a04020" rx="1"/>
+  <!-- Mountain hexes -->
   <polygon points="1050,820 1087,840 1087,880 1050,900 1013,880 1013,840" fill="#3a3a4a" stroke="#5a5a6a" stroke-width="2"/>
-  <polygon points="1025,876 1050,836 1075,876" fill="#5a5a6a"/><polygon points="1040,876 1060,848 1080,876" fill="#4a4a5a"/>
+  <polygon points="1025,876 1050,836 1075,876" fill="#5a5a6a"/>
+  <polygon points="1040,876 1060,848 1080,876" fill="#4a4a5a"/>
+  <polygon points="1048,876 1062,852 1076,876" fill="#6a6a7a" opacity="0.6"/>
   <polygon points="50,450 87,470 87,510 50,530 13,510 13,470" fill="#3a3a4a" stroke="#5a5a6a" stroke-width="2"/>
-  <polygon points="25,526 50,486 75,526" fill="#5a5a6a"/><polygon points="38,526 55,498 72,526" fill="#4a4a5a"/>
+  <polygon points="25,526 50,486 75,526" fill="#5a5a6a"/>
+  <polygon points="38,526 55,498 72,526" fill="#4a4a5a"/>
+  <polygon points="46,526 57,502 68,526" fill="#6a6a7a" opacity="0.6"/>
   <polygon points="1350,380 1387,400 1387,440 1350,460 1313,440 1313,400" fill="#3a3a4a" stroke="#5a5a6a" stroke-width="2"/>
   <polygon points="1325,456 1350,416 1375,456" fill="#5a5a6a"/>
+  <polygon points="1338,456 1355,428 1372,456" fill="#4a4a5a"/>
+  <!-- Desert hex -->
   <polygon points="700,860 737,880 737,920 700,940 663,920 663,880" fill="#8c7a40" stroke="#a08c50" stroke-width="2"/>
-  <rect x="697" y="895" width="6" height="28" fill="#4a7a3a" rx="2"/><rect x="686" y="905" width="17" height="5" fill="#4a7a3a" rx="2"/>
-  <rect x="681" y="895" width="6" height="14" fill="#4a7a3a" rx="2"/><rect x="703" y="908" width="17" height="5" fill="#4a7a3a" rx="2"/><rect x="715" y="898" width="6" height="15" fill="#4a7a3a" rx="2"/>
+  <rect x="697" y="895" width="6" height="28" fill="#4a7a3a" rx="2"/>
+  <rect x="686" y="905" width="17" height="5" fill="#4a7a3a" rx="2"/>
+  <rect x="681" y="895" width="6" height="14" fill="#4a7a3a" rx="2"/>
+  <rect x="703" y="908" width="17" height="5" fill="#4a7a3a" rx="2"/>
+  <rect x="715" y="898" width="6" height="15" fill="#4a7a3a" rx="2"/>
+  <ellipse cx="700" cy="922" rx="30" ry="8" fill="#a09050" opacity="0.5"/>
+  <!-- Ocean hex -->
   <polygon points="450,870 487,890 487,930 450,950 413,930 413,890" fill="#0a3a5a" stroke="#1a5a7a" stroke-width="2"/>
   <path d="M420,905 Q435,898 450,905 Q465,912 480,905" fill="none" stroke="#2a7aaa" stroke-width="2"/>
   <path d="M420,915 Q435,908 450,915 Q465,922 480,915" fill="none" stroke="#2a7aaa" stroke-width="2.5"/>
+  <path d="M425,925 Q440,918 455,925 Q470,932 482,925" fill="none" stroke="#2a7aaa" stroke-width="1.5"/>
   <polygon points="940,10 977,30 977,70 940,90 903,70 903,30" fill="#0a3a5a" stroke="#1a5a7a" stroke-width="2"/>
   <path d="M910,45 Q925,38 940,45 Q955,52 970,45" fill="none" stroke="#2a7aaa" stroke-width="2"/>
   <path d="M910,55 Q925,48 940,55 Q955,62 970,55" fill="none" stroke="#2a7aaa" stroke-width="2.5"/>
+  <!-- Roads -->
   <rect x="170" y="155" width="80" height="8" rx="3" fill="#c0392b" transform="rotate(30,210,159)"/>
   <rect x="360" y="140" width="80" height="8" rx="3" fill="#2980b9" transform="rotate(-30,400,144)"/>
   <rect x="550" y="110" width="80" height="8" rx="3" fill="#e67e22" transform="rotate(60,590,114)"/>
   <rect x="440" y="200" width="80" height="8" rx="3" fill="#ddd5b8" transform="rotate(-60,480,204)" opacity="0.9"/>
   <rect x="860" y="130" width="80" height="8" rx="3" fill="#c0392b" transform="rotate(30,900,134)"/>
   <rect x="1050" y="130" width="80" height="8" rx="3" fill="#2980b9" transform="rotate(-30,1090,134)"/>
-  <rect x="200" y="385" width="100" height="8" rx="3" fill="#e67e22"/>
+  <rect x="200" y="385" width="100" height="8" rx="3" fill="#e67e22" transform="rotate(0,250,389)"/>
   <rect x="1260" y="250" width="80" height="8" rx="3" fill="#ddd5b8" transform="rotate(60,1300,254)" opacity="0.9"/>
-  <g transform="translate(170,148)"><polygon points="16,0 32,14 32,32 0,32 0,14" fill="#c0392b" stroke="#e85a40" stroke-width="1.5"/><polygon points="16,0 32,14 16,8" fill="#a0291b"/><rect x="10" y="20" width="12" height="12" fill="#8b1a0e"/></g>
-  <g transform="translate(365,138)"><polygon points="16,0 32,14 32,32 0,32 0,14" fill="#2980b9" stroke="#4aa0d9" stroke-width="1.5"/><polygon points="16,0 32,14 16,8" fill="#1a6090"/><rect x="10" y="20" width="12" height="12" fill="#0a4070"/></g>
-  <g transform="translate(870,128)"><polygon points="16,0 32,14 32,32 0,32 0,14" fill="#e67e22" stroke="#f09a42" stroke-width="1.5"/><polygon points="16,0 32,14 16,8" fill="#c06010"/><rect x="10" y="20" width="12" height="12" fill="#a04800"/></g>
-  <g transform="translate(1245,248)"><polygon points="16,0 32,14 32,32 0,32 0,14" fill="#ddd5b8" stroke="#f0ead0" stroke-width="1.5"/><polygon points="16,0 32,14 16,8" fill="#c0b898"/><rect x="10" y="20" width="12" height="12" fill="#a09878"/></g>
-  <g transform="translate(490,195)"><polygon points="16,0 32,14 32,32 0,32 0,14" fill="#c0392b" stroke="#e85a40" stroke-width="1.5"/><polygon points="16,0 32,14 16,8" fill="#a0291b"/><rect x="10" y="20" width="12" height="12" fill="#8b1a0e"/></g>
-  <g transform="translate(550,195)"><rect x="0" y="10" width="44" height="32" fill="#2980b9" stroke="#4aa0d9" stroke-width="1.5" rx="2"/><rect x="0" y="4" width="12" height="20" fill="#1a6090" stroke="#4aa0d9" stroke-width="1.5" rx="1"/><rect x="32" y="4" width="12" height="20" fill="#1a6090" stroke="#4aa0d9" stroke-width="1.5" rx="1"/><rect x="18" y="16" width="8" height="26" fill="#0a4070"/></g>
-  <g transform="translate(1070,135)"><rect x="0" y="10" width="44" height="32" fill="#e67e22" stroke="#f09a42" stroke-width="1.5" rx="2"/><rect x="0" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/><rect x="32" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/><rect x="18" y="16" width="8" height="26" fill="#a04800"/></g>
-  <g transform="translate(682,440)"><ellipse cx="18" cy="34" rx="12" ry="10" fill="#1a1a1a"/><ellipse cx="18" cy="20" rx="10" ry="12" fill="#1a1a1a"/><polygon points="8,14 18,2 28,14" fill="#2a2a2a"/><ellipse cx="18" cy="20" rx="7" ry="8" fill="#2a2a2a"/><circle cx="14" cy="18" r="2" fill="#e0c060"/><circle cx="22" cy="18" r="2" fill="#e0c060"/><circle cx="14" cy="18" r="1" fill="#111"/><circle cx="22" cy="18" r="1" fill="#111"/></g>
-  <circle cx="330" cy="120" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="330" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#8b1a0e" font-family="serif">8</text>
-  <circle cx="520" cy="80" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="520" y="86" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">6</text>
-  <circle cx="900" cy="95" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="900" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">4</text>
-  <circle cx="1100" cy="105" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="1100" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">9</text>
-  <circle cx="160" cy="345" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/><text x="160" y="351" text-anchor="middle" font-size="14" font-weight="bold" fill="#8b1a0e" font-family="serif">2</text>
-  <g transform="translate(1240,380) rotate(-15)"><rect width="50" height="70" rx="5" fill="#4a4a6a" stroke="#7a7a9a" stroke-width="1.5"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#3a3a5a"/><text x="25" y="28" text-anchor="middle" font-size="9" fill="#aaaacc" font-family="sans-serif" font-weight="bold">ORE</text><circle cx="18" cy="48" r="7" fill="#7a7aaa"/><circle cx="32" cy="42" r="6" fill="#6a6a9a"/><circle cx="25" cy="55" r="5" fill="#8a8abb"/></g>
-  <g transform="translate(20,200) rotate(10)"><rect width="50" height="70" rx="5" fill="#8a6a10" stroke="#c09a30" stroke-width="1.5"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#7a5a08"/><text x="25" y="28" text-anchor="middle" font-size="9" fill="#f0d060" font-family="sans-serif" font-weight="bold">WHEAT</text><line x1="15" y1="62" x2="15" y2="38" stroke="#d4a020" stroke-width="1.5"/><ellipse cx="15" cy="36" rx="4" ry="7" fill="#e0b030"/><line x1="25" y1="62" x2="25" y2="35" stroke="#d4a020" stroke-width="1.5"/><ellipse cx="25" cy="33" rx="4" ry="7" fill="#e0b030"/><line x1="35" y1="62" x2="35" y2="38" stroke="#d4a020" stroke-width="1.5"/><ellipse cx="35" cy="36" rx="4" ry="7" fill="#e0b030"/></g>
-  <g transform="translate(1350,550) rotate(8)"><rect width="50" height="70" rx="5" fill="#2a4a1a" stroke="#4a7a2a" stroke-width="1.5"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#1a3a10"/><text x="25" y="28" text-anchor="middle" font-size="9" fill="#80c040" font-family="sans-serif" font-weight="bold">WOOD</text><polygon points="20,60 28,38 36,60" fill="#4a7a20"/><polygon points="16,55 28,33 40,55" fill="#3a6a18"/><rect x="24" y="60" width="8" height="8" fill="#6a3a10"/></g>
-  <g transform="translate(20,620) rotate(-8)"><rect width="50" height="70" rx="5" fill="#6a2a10" stroke="#a04020" stroke-width="1.5"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#5a1a08"/><text x="25" y="28" text-anchor="middle" font-size="9" fill="#ff8060" font-family="sans-serif" font-weight="bold">BRICK</text><rect x="8" y="34" width="15" height="7" fill="#a04020" rx="1"/><rect x="27" y="34" width="15" height="7" fill="#a04020" rx="1"/><rect x="15" y="44" width="15" height="7" fill="#a04020" rx="1"/><rect x="8" y="54" width="15" height="7" fill="#a04020" rx="1"/><rect x="27" y="54" width="15" height="7" fill="#a04020" rx="1"/></g>
-  <g transform="translate(1350,160) rotate(-10)"><rect width="50" height="70" rx="5" fill="#2a6a1a" stroke="#4aaa2a" stroke-width="1.5"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#1a5a10"/><text x="25" y="28" text-anchor="middle" font-size="9" fill="#80ff80" font-family="sans-serif" font-weight="bold">SHEEP</text><ellipse cx="25" cy="52" rx="12" ry="9" fill="#e8e0c8"/><ellipse cx="18" cy="48" rx="8" ry="7" fill="#e8e0c8"/><ellipse cx="32" cy="48" rx="8" ry="7" fill="#e8e0c8"/><circle cx="18" cy="45" r="4" fill="#e8e0c8"/><ellipse cx="16" cy="43" rx="4" ry="5" fill="#d4c8a8"/><circle cx="14" cy="42" r="1" fill="#333"/><circle cx="18" cy="42" r="1" fill="#333"/></g>
-  <g transform="translate(620,860)"><rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/><text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">2:1</text><text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">WHEAT</text></g>
-  <g transform="translate(1130,820)"><rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/><text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">3:1</text><text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">ANY</text></g>
-  <g transform="translate(10,360)"><rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/><text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">2:1</text><text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">ORE</text></g>
-  <g transform="translate(750,800) rotate(-5)"><rect width="80" height="110" rx="8" fill="#2a4a8a" stroke="#4a7aaa" stroke-width="2"/><rect x="6" y="6" width="68" height="98" rx="5" fill="#1a3a7a"/><text x="40" y="28" text-anchor="middle" font-size="8" fill="#80c0ff" font-family="sans-serif" font-weight="bold">LONGEST</text><text x="40" y="40" text-anchor="middle" font-size="8" fill="#80c0ff" font-family="sans-serif" font-weight="bold">ROAD</text><path d="M15,60 Q25,50 40,55 Q55,60 65,50" fill="none" stroke="#f0d060" stroke-width="4" stroke-linecap="round"/><text x="40" y="100" text-anchor="middle" font-size="18" fill="#f0d060" font-family="serif" font-weight="bold">2</text></g>
-  <g transform="translate(580,810) rotate(6)"><rect width="80" height="110" rx="8" fill="#6a1a1a" stroke="#aa3a3a" stroke-width="2"/><rect x="6" y="6" width="68" height="98" rx="5" fill="#5a0a0a"/><text x="40" y="28" text-anchor="middle" font-size="8" fill="#ff8080" font-family="sans-serif" font-weight="bold">LARGEST</text><text x="40" y="40" text-anchor="middle" font-size="8" fill="#ff8080" font-family="sans-serif" font-weight="bold">ARMY</text><polygon points="40,50 52,62 45,78 35,78 28,62" fill="#aa3a3a" stroke="#cc5a5a" stroke-width="1.5"/><circle cx="40" cy="50" r="8" fill="#cc5a5a"/><line x1="48" y1="50" x2="60" y2="42" stroke="#c8a030" stroke-width="3" stroke-linecap="round"/><text x="40" y="100" text-anchor="middle" font-size="18" fill="#f0d060" font-family="serif" font-weight="bold">2</text></g>
-  <g transform="translate(1250,650) rotate(12)"><rect width="60" height="84" rx="6" fill="#5a4a20" stroke="#9a8040" stroke-width="1.5"/><rect x="4" y="4" width="52" height="76" rx="4" fill="#4a3a10"/><text x="30" y="18" text-anchor="middle" font-size="7" fill="#f0d060" font-family="sans-serif" font-weight="bold">KNIGHT</text><circle cx="30" cy="32" r="8" fill="#7a6a30"/><rect x="24" y="30" width="12" height="4" fill="#4a4a4a" rx="1"/><polygon points="30,42 38,58 22,58" fill="#7a6a30"/><line x1="42" y1="35" x2="54" y2="20" stroke="#c0c0c0" stroke-width="2"/><rect x="38" y="33" width="8" height="3" fill="#8a7020" rx="1"/><text x="30" y="78" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">DEV CARD</text></g>
+  <!-- Settlements -->
+  <g transform="translate(170,148)">
+    <polygon points="16,0 32,14 32,32 0,32 0,14" fill="#c0392b" stroke="#e85a40" stroke-width="1.5"/>
+    <polygon points="16,0 32,14 16,8" fill="#a0291b"/>
+    <rect x="10" y="20" width="12" height="12" fill="#8b1a0e"/>
+  </g>
+  <g transform="translate(365,138)">
+    <polygon points="16,0 32,14 32,32 0,32 0,14" fill="#2980b9" stroke="#4aa0d9" stroke-width="1.5"/>
+    <polygon points="16,0 32,14 16,8" fill="#1a6090"/>
+    <rect x="10" y="20" width="12" height="12" fill="#0a4070"/>
+  </g>
+  <g transform="translate(870,128)">
+    <polygon points="16,0 32,14 32,32 0,32 0,14" fill="#e67e22" stroke="#f09a42" stroke-width="1.5"/>
+    <polygon points="16,0 32,14 16,8" fill="#c06010"/>
+    <rect x="10" y="20" width="12" height="12" fill="#a04800"/>
+  </g>
+  <g transform="translate(1245,248)">
+    <polygon points="16,0 32,14 32,32 0,32 0,14" fill="#ddd5b8" stroke="#f0ead0" stroke-width="1.5"/>
+    <polygon points="16,0 32,14 16,8" fill="#c0b898"/>
+    <rect x="10" y="20" width="12" height="12" fill="#a09878"/>
+  </g>
+  <g transform="translate(490,195)">
+    <polygon points="16,0 32,14 32,32 0,32 0,14" fill="#c0392b" stroke="#e85a40" stroke-width="1.5"/>
+    <polygon points="16,0 32,14 16,8" fill="#a0291b"/>
+    <rect x="10" y="20" width="12" height="12" fill="#8b1a0e"/>
+  </g>
+  <!-- Cities -->
+  <g transform="translate(550,195)">
+    <rect x="0" y="10" width="44" height="32" fill="#2980b9" stroke="#4aa0d9" stroke-width="1.5" rx="2"/>
+    <rect x="0" y="4" width="12" height="20" fill="#1a6090" stroke="#4aa0d9" stroke-width="1.5" rx="1"/>
+    <rect x="32" y="4" width="12" height="20" fill="#1a6090" stroke="#4aa0d9" stroke-width="1.5" rx="1"/>
+    <rect x="0" y="0" width="4" height="8" fill="#2980b9"/>
+    <rect x="8" y="0" width="4" height="8" fill="#2980b9"/>
+    <rect x="32" y="0" width="4" height="8" fill="#2980b9"/>
+    <rect x="40" y="0" width="4" height="8" fill="#2980b9"/>
+    <rect x="18" y="16" width="8" height="26" fill="#0a4070"/>
+  </g>
+  <g transform="translate(1070,135)">
+    <rect x="0" y="10" width="44" height="32" fill="#e67e22" stroke="#f09a42" stroke-width="1.5" rx="2"/>
+    <rect x="0" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/>
+    <rect x="32" y="4" width="12" height="20" fill="#c06010" stroke="#f09a42" stroke-width="1.5" rx="1"/>
+    <rect x="0" y="0" width="4" height="8" fill="#e67e22"/>
+    <rect x="8" y="0" width="4" height="8" fill="#e67e22"/>
+    <rect x="32" y="0" width="4" height="8" fill="#e67e22"/>
+    <rect x="40" y="0" width="4" height="8" fill="#e67e22"/>
+    <rect x="18" y="16" width="8" height="26" fill="#a04800"/>
+  </g>
+  <!-- Robber -->
+  <g transform="translate(682,440)">
+    <ellipse cx="18" cy="34" rx="12" ry="10" fill="#1a1a1a"/>
+    <ellipse cx="18" cy="20" rx="10" ry="12" fill="#1a1a1a"/>
+    <polygon points="8,14 18,2 28,14" fill="#2a2a2a"/>
+    <ellipse cx="18" cy="20" rx="7" ry="8" fill="#2a2a2a"/>
+    <circle cx="14" cy="18" r="2" fill="#e0c060"/>
+    <circle cx="22" cy="18" r="2" fill="#e0c060"/>
+    <circle cx="14" cy="18" r="1" fill="#111"/>
+    <circle cx="22" cy="18" r="1" fill="#111"/>
+  </g>
+  <!-- Dice -->
+  <g transform="translate(760,340)">
+    <rect width="44" height="44" rx="6" fill="#f5ead4" stroke="#c8b890" stroke-width="1.5"/>
+    <circle cx="10" cy="10" r="4" fill="#1a1208"/>
+    <circle cx="22" cy="10" r="4" fill="#1a1208"/>
+    <circle cx="34" cy="10" r="4" fill="#1a1208"/>
+    <circle cx="10" cy="22" r="4" fill="#1a1208"/>
+    <circle cx="22" cy="22" r="4" fill="#1a1208"/>
+    <circle cx="34" cy="22" r="4" fill="#1a1208"/>
+  </g>
+  <g transform="translate(820,340)">
+    <rect width="44" height="44" rx="6" fill="#f5ead4" stroke="#c8b890" stroke-width="1.5"/>
+    <circle cx="10" cy="10" r="4" fill="#1a1208"/>
+    <circle cx="34" cy="10" r="4" fill="#1a1208"/>
+    <circle cx="22" cy="22" r="4" fill="#1a1208"/>
+    <circle cx="10" cy="34" r="4" fill="#1a1208"/>
+    <circle cx="34" cy="34" r="4" fill="#1a1208"/>
+  </g>
+  <!-- Number tokens -->
+  <circle cx="330" cy="120" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/>
+  <text x="330" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#8b1a0e" font-family="serif">8</text>
+  <circle cx="520" cy="80" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/>
+  <text x="520" y="86" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">6</text>
+  <circle cx="900" cy="95" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/>
+  <text x="900" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">4</text>
+  <circle cx="1100" cy="105" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/>
+  <text x="1100" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" font-family="serif">9</text>
+  <circle cx="160" cy="345" r="18" fill="#f0e8c0" stroke="#c8a830" stroke-width="2" opacity="0.7"/>
+  <text x="160" y="351" text-anchor="middle" font-size="14" font-weight="bold" fill="#8b1a0e" font-family="serif">2</text>
+  <!-- Resource cards -->
+  <g transform="translate(1240,380) rotate(-15)">
+    <rect width="50" height="70" rx="5" fill="#4a4a6a" stroke="#7a7a9a" stroke-width="1.5"/>
+    <rect x="5" y="5" width="40" height="60" rx="3" fill="#3a3a5a"/>
+    <text x="25" y="28" text-anchor="middle" font-size="9" fill="#aaaacc" font-family="sans-serif" font-weight="bold">ORE</text>
+  </g>
+  <g transform="translate(20,200) rotate(10)">
+    <rect width="50" height="70" rx="5" fill="#8a6a10" stroke="#c09a30" stroke-width="1.5"/>
+    <rect x="5" y="5" width="40" height="60" rx="3" fill="#7a5a08"/>
+    <text x="25" y="28" text-anchor="middle" font-size="9" fill="#f0d060" font-family="sans-serif" font-weight="bold">WHEAT</text>
+  </g>
+  <g transform="translate(1350,550) rotate(8)">
+    <rect width="50" height="70" rx="5" fill="#2a4a1a" stroke="#4a7a2a" stroke-width="1.5"/>
+    <rect x="5" y="5" width="40" height="60" rx="3" fill="#1a3a10"/>
+    <text x="25" y="28" text-anchor="middle" font-size="9" fill="#80c040" font-family="sans-serif" font-weight="bold">WOOD</text>
+  </g>
+  <g transform="translate(20,620) rotate(-8)">
+    <rect width="50" height="70" rx="5" fill="#6a2a10" stroke="#a04020" stroke-width="1.5"/>
+    <rect x="5" y="5" width="40" height="60" rx="3" fill="#5a1a08"/>
+    <text x="25" y="28" text-anchor="middle" font-size="9" fill="#ff8060" font-family="sans-serif" font-weight="bold">BRICK</text>
+  </g>
+  <g transform="translate(1350,160) rotate(-10)">
+    <rect width="50" height="70" rx="5" fill="#2a6a1a" stroke="#4aaa2a" stroke-width="1.5"/>
+    <rect x="5" y="5" width="40" height="60" rx="3" fill="#1a5a10"/>
+    <text x="25" y="28" text-anchor="middle" font-size="9" fill="#80ff80" font-family="sans-serif" font-weight="bold">SHEEP</text>
+  </g>
+  <!-- Port signs -->
+  <g transform="translate(620,860)">
+    <rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/>
+    <text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">2:1</text>
+    <text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">WHEAT</text>
+  </g>
+  <g transform="translate(1130,820)">
+    <rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/>
+    <text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">3:1</text>
+    <text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">ANY</text>
+  </g>
+  <g transform="translate(10,360)">
+    <rect width="60" height="30" rx="4" fill="#5a3a10" stroke="#8a6a30" stroke-width="1.5"/>
+    <text x="30" y="14" text-anchor="middle" font-size="8" fill="#f0d080" font-family="sans-serif" font-weight="bold">2:1</text>
+    <text x="30" y="25" text-anchor="middle" font-size="7" fill="#c8a840" font-family="sans-serif">ORE</text>
+  </g>
+  <!-- Longest Road card -->
+  <g transform="translate(750,800) rotate(-5)">
+    <rect width="80" height="110" rx="8" fill="#2a4a8a" stroke="#4a7aaa" stroke-width="2"/>
+    <rect x="6" y="6" width="68" height="98" rx="5" fill="#1a3a7a"/>
+    <text x="40" y="28" text-anchor="middle" font-size="8" fill="#80c0ff" font-family="sans-serif" font-weight="bold">LONGEST</text>
+    <text x="40" y="40" text-anchor="middle" font-size="8" fill="#80c0ff" font-family="sans-serif" font-weight="bold">ROAD</text>
+    <path d="M15,60 Q25,50 40,55 Q55,60 65,50" fill="none" stroke="#f0d060" stroke-width="4" stroke-linecap="round"/>
+    <text x="40" y="98" text-anchor="middle" font-size="9" fill="#a0b0d0" font-family="sans-serif">2 VP</text>
+  </g>
+  <!-- Largest Army card -->
+  <g transform="translate(580,810) rotate(6)">
+    <rect width="80" height="110" rx="8" fill="#6a1a1a" stroke="#aa3a3a" stroke-width="2"/>
+    <rect x="6" y="6" width="68" height="98" rx="5" fill="#5a0a0a"/>
+    <text x="40" y="28" text-anchor="middle" font-size="8" fill="#ff8080" font-family="sans-serif" font-weight="bold">LARGEST</text>
+    <text x="40" y="40" text-anchor="middle" font-size="8" fill="#ff8080" font-family="sans-serif" font-weight="bold">ARMY</text>
+    <polygon points="40,50 52,62 45,78 35,78 28,62" fill="#aa3a3a" stroke="#cc5a5a" stroke-width="1.5"/>
+    <circle cx="40" cy="50" r="8" fill="#cc5a5a"/>
+    <text x="40" y="98" text-anchor="middle" font-size="9" fill="#a0b0d0" font-family="sans-serif">2 VP</text>
+  </g>
+  <!-- Faint hex grid overlay -->
   <g opacity="0.04">
     <polygon points="400,400 437,420 437,460 400,480 363,460 363,420" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="474,360 511,380 511,420 474,440 437,420 437,380" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
@@ -245,6 +531,7 @@
     <polygon points="770,360 807,380 807,420 770,440 733,420 733,380" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="844,400 881,420 881,460 844,480 807,460 807,420" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="918,360 955,380 955,420 918,440 881,420 881,380" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
+    <polygon points="992,400 1029,420 1029,460 992,480 955,460 955,420" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="400,480 437,500 437,540 400,560 363,540 363,500" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="474,440 511,460 511,500 474,520 437,500 437,460" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="548,480 585,500 585,540 548,560 511,540 511,500" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
@@ -253,15 +540,18 @@
     <polygon points="770,440 807,460 807,500 770,520 733,500 733,460" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="844,480 881,500 881,540 844,560 807,540 807,500" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
     <polygon points="918,440 955,460 955,500 918,520 881,500 881,460" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
+    <polygon points="992,480 1029,500 1029,540 992,560 955,540 955,500" fill="none" stroke="#d4a03c" stroke-width="1.5"/>
   </g>
 </svg>
-
 <div class="wrap">
   <header>
     <div class="header-eyebrow">Season tracker</div>
     <h1>Catan Leaderboard <span>2025/2026</span></h1>
     <div class="header-sub">Track wins, VP totals, and standings across all your games</div>
   </header>
+  <div class="sync-bar">
+    <span id="sync-status"></span>
+  </div>
   <div class="tabs">
     <button class="tab active" onclick="switchTab('log')">Log game</button>
     <button class="tab" onclick="switchTab('stats')">Leaderboard</button>
@@ -269,6 +559,7 @@
     <button class="tab" onclick="switchTab('chart')">ELO Chart</button>
     <button class="tab" onclick="switchTab('profile')">Profile</button>
   </div>
+  <!-- LOG TAB -->
   <div id="tab-log">
     <div class="card">
       <div class="card-title">Players in this game</div>
@@ -291,347 +582,606 @@
         <input type="text" id="game-notes" placeholder="Optional notes" style="flex:1;" />
       </div>
     </div>
-    <button class="btn btn-gold" onclick="logGame()" style="width:100%;height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;">Log game</button>
+    <button class="btn btn-gold" onclick="logGame()" style="width:100%;height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;">
+      Log game
+    </button>
     <div class="msg" id="log-msg"></div>
   </div>
-  <div id="tab-stats" style="display:none;"><div id="stats-content"></div></div>
-  <div id="tab-history" style="display:none;"><div class="card"><div class="card-title">All games</div><div class="game-history" id="history-list"></div></div></div>
+  <!-- STATS TAB -->
+  <div id="tab-stats" style="display:none;">
+    <div id="stats-content"></div>
+  </div>
+  <!-- HISTORY TAB -->
+  <div id="tab-history" style="display:none;">
+    <div class="card">
+      <div class="card-title">All games</div>
+      <div class="game-history" id="history-list"></div>
+    </div>
+  </div>
+  <!-- ELO CHART TAB -->
   <div id="tab-chart" style="display:none;">
-    <div class="card"><div class="card-title">ELO ratings over time — all players</div><div id="chart-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;"></div><svg id="elo-chart-svg" width="100%" viewBox="0 0 740 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;display:block;"></svg></div>
+    <div class="card">
+      <div class="card-title">ELO ratings over time — all players</div>
+      <div id="chart-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;"></div>
+      <svg id="elo-chart-svg" width="100%" viewBox="0 0 740 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;display:block;"></svg>
+    </div>
     <div id="chart-empty" style="display:none;" class="empty">No games logged yet.</div>
   </div>
+  <!-- PROFILE TAB -->
   <div id="tab-profile" style="display:none;">
-    <div class="card" style="margin-bottom:1rem;"><div class="card-title">View player profile</div><div class="row"><select id="profile-select" style="flex:1;" onchange="renderProfile()"><option value="">— Select a player —</option></select></div></div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">View player profile</div>
+      <div class="row">
+        <select id="profile-select" style="flex:1;" onchange="renderProfile()">
+          <option value="">— Select a player —</option>
+        </select>
+      </div>
+    </div>
     <div id="profile-content"></div>
   </div>
 </div>
-
 <script>
-const COLORS=['#d4a03c','#4fc38a','#e06060','#7ab3e8','#c07de0','#e0aa60','#60c0d4','#e08090'];
-const STARTING_ELO=1000;
-function getK(gamesPlayed){if(gamesPlayed<5)return 48;if(gamesPlayed<10)return 32;return 20;}
-const TIERS=[
-  {name:'Indentured Servant', emoji:'⛓️', min:0,   color:'#6e5001',bg:'rgba(110,80,1,0.15)'},
-  {name:'Peasant',       emoji:'🐖', min:900,  color:'#8c7a6a',bg:'rgba(140,122,106,0.15)'},
-  {name:'Settler',       emoji:'🏠', min:1000, color:'#7ab3e8',bg:'rgba(122,179,232,0.15)'},
-  {name:'Trader',        emoji:'⚖️', min:1100, color:'#4fc38a',bg:'rgba(79,195,138,0.15)'},
-  {name:'Merchant',      emoji:'💰', min:1200, color:'#c07de0',bg:'rgba(192,125,224,0.15)'},
-  {name:'Knight',        emoji:'⚔️', min:1350, color:'#e0aa60',bg:'rgba(224,170,96,0.15)'},
-  {name:'Warlord',       emoji:'🛡️', min:1500, color:'#e06060',bg:'rgba(224,96,96,0.15)'},
-  {name:'Lord of Catan', emoji:'👑', min:1700, color:'#d4a03c',bg:'rgba(212,160,60,0.25)'},
+// ===================== CONFIG =====================
+const COLORS = ['#d4a03c','#4fc38a','#e06060','#7ab3e8','#c07de0','#e0aa60','#60c0d4','#e08090'];
+const STARTING_ELO = 1000;
+const K_BASE = 32;
+const TIERS = [
+  { name: 'Brigand',       min: 0,    max: 999,  color: '#8c7a6a', bg: 'rgba(140,122,106,0.15)' },
+  { name: 'Settler',       min: 1000, max: 1099, color: '#7ab3e8', bg: 'rgba(122,179,232,0.15)' },
+  { name: 'Trader',        min: 1100, max: 1199, color: '#4fc38a', bg: 'rgba(79,195,138,0.15)'  },
+  { name: 'Merchant',      min: 1200, max: 1349, color: '#c07de0', bg: 'rgba(192,125,224,0.15)' },
+  { name: 'Knight',        min: 1350, max: 1499, color: '#e0aa60', bg: 'rgba(224,170,96,0.15)'  },
+  { name: 'Warlord',       min: 1500, max: 1699, color: '#e06060', bg: 'rgba(224,96,96,0.15)'   },
+  { name: 'Lord of Catan', min: 1700, max: 9999, color: '#d4a03c', bg: 'rgba(212,160,60,0.25)'  },
 ];
-function getTier(elo){return TIERS.slice().reverse().find(t=>elo>=t.min)||TIERS[0];}
+function getTier(elo) { return TIERS.slice().reverse().find(t => elo >= t.min) || TIERS[0]; }
 
-let games=[],currentEntries=[];
-async function loadGames(){try{const r=await fetch('/api/games');const d=await r.json();games=d.games||[];}catch(e){games=[];}}
-async function saveGames(){}
-function getAllPlayers(){const s=new Set();games.forEach(g=>g.players.forEach(p=>s.add(p.name)));return[...s].sort();}
-function getPlayerColor(name){const all=[...new Set([...getAllPlayers(),...currentEntries.map(e=>e.name)])].sort();return COLORS[all.indexOf(name)%COLORS.length];}
+// ===================== SUPABASE CONFIG =====================
+const SB_URL = 'https://avvnawxugbkqtzqrljxm.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2dm5hd3h1Z2JrcXR6cXJsanhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2Njk3NDgsImV4cCI6MjA4OTI0NTc0OH0.G4mvs_Oj5i-kP9PZ516i8H1bOywPtImkJigaZyov5-M';
+const SB_HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
 
-function calcEloDeltas(players){
-  const n=players.length,deltas={};
-  players.forEach(p=>deltas[p.name]=0);
-  const maxVP=Math.max(...players.map(p=>p.vp||0),1);
-  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
-    const a=players[i],b=players[j];
-    const Ea=1/(1+Math.pow(10,(b.eloAtTime-a.eloAtTime)/400)),Eb=1-Ea;
-    let Sa,Sb;
-    if(a.place<b.place){Sa=1;Sb=0;}else if(a.place>b.place){Sa=0;Sb=1;}else{Sa=0.5;Sb=0.5;}
-    const Ka=getK(a.gamesPlayed||0),Kb=getK(b.gamesPlayed||0);
-    // VP gap modifier: bigger gap between players = bigger swing
-    const vpGap=Math.abs((a.vp||0)-(b.vp||0))/maxVP; // 0 to 1
-    const vpMod=0.8+0.8*vpGap; // ranges from 0.8 (no gap) to 1.6 (max gap)
-    const rawA=Ka*(Sa-Ea)*vpMod,rawB=Kb*(Sb-Eb)*vpMod;
-    // Buff wins slightly, losses unchanged
-    deltas[a.name]+=rawA>=0?rawA*1.3:rawA;
-    deltas[b.name]+=rawB>=0?rawB*1.3:rawB;
-  }
-  Object.keys(deltas).forEach(k=>deltas[k]=Math.round(deltas[k]));return deltas;
+async function sbFetch(path, options = {}) {
+  const res = await fetch(SB_URL + '/rest/v1/' + path, { headers: SB_HEADERS, ...options });
+  if (!res.ok) { const t = await res.text(); throw new Error(t); }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
- 
-function computeAllElo(){
-  const elo={},history={};
-  [...games].reverse().forEach(g=>{
-    g.players.forEach(p=>{if(!(p.name in elo))elo[p.name]=STARTING_ELO;});
-    const players=g.players.map(p=>({...p,eloAtTime:elo[p.name],gamesPlayed:(history[p.name]||[]).length}));
-    const deltas=calcEloDeltas(players);
-    g.players.forEach(p=>{
-      elo[p.name]=(elo[p.name]||STARTING_ELO)+(deltas[p.name]||0);
-      if(!history[p.name])history[p.name]=[];
-      history[p.name].push({gameId:g.id,date:g.date,elo:elo[p.name],delta:deltas[p.name],place:p.place,vp:p.vp});
+
+// ===================== DATA =====================
+let games = [];
+let currentEntries = [];
+
+function setLoading(on, msg = 'Syncing…') {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = on ? msg : '';
+  el.style.color = on ? 'var(--text-muted)' : '#6ecf8e';
+}
+
+function showSyncError(msg) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = '#e07070';
+  setTimeout(() => { el.textContent = ''; }, 4000);
+}
+
+async function loadGames() {
+  setLoading(true, 'Loading…');
+  try {
+    const rows = await sbFetch('games?select=id,data&order=id.desc');
+    games = (rows || []).map(r => ({ ...r.data, id: r.id }));
+  } catch(e) {
+    console.error('Load error:', e);
+    showSyncError('Failed to load — check connection.');
+  }
+  setLoading(false);
+  renderEntries();
+  updateQuickAdd();
+}
+
+async function saveGame(game) {
+  setLoading(true, 'Saving…');
+  try {
+    await sbFetch('games', {
+      method: 'POST',
+      body: JSON.stringify({ id: game.id, data: game })
+    });
+    setLoading(false);
+  } catch(e) {
+    console.error('Save error:', e);
+    showSyncError('Failed to save game.');
+    setLoading(false);
+    throw e;
+  }
+}
+
+async function deleteGameRemote(id) {
+  setLoading(true, 'Deleting…');
+  try {
+    await sbFetch('games?id=eq.' + id, { method: 'DELETE' });
+  } catch(e) {
+    console.error('Delete error:', e);
+    showSyncError('Failed to delete.');
+  }
+  setLoading(false);
+}
+
+function getAllPlayers() {
+  const set = new Set();
+  games.forEach(g => g.players.forEach(p => set.add(p.name)));
+  return [...set].sort();
+}
+
+function getPlayerColor(name) {
+  const all = [...new Set([...getAllPlayers(), ...currentEntries.map(e=>e.name)])].sort();
+  return COLORS[all.indexOf(name) % COLORS.length];
+}
+
+// ===================== ELO ENGINE =====================
+function calcEloDeltas(players) {
+  const n = players.length;
+  const deltas = {};
+  players.forEach(p => deltas[p.name] = 0);
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = players[i], b = players[j];
+      const Ra = a.eloAtTime, Rb = b.eloAtTime;
+      const Ea = 1 / (1 + Math.pow(10, (Rb - Ra) / 400));
+      const Eb = 1 - Ea;
+      let Sa, Sb;
+      if (a.place < b.place)      { Sa = 1;   Sb = 0; }
+      else if (a.place > b.place) { Sa = 0;   Sb = 1; }
+      else                        { Sa = 0.5; Sb = 0.5; }
+      const K = K_BASE;
+      deltas[a.name] += K * (Sa - Ea);
+      deltas[b.name] += K * (Sb - Eb);
+    }
+  }
+  Object.keys(deltas).forEach(k => deltas[k] = Math.round(deltas[k]));
+  return deltas;
+}
+
+function computeAllElo() {
+  const elo = {};
+  const history = {};
+  const ordered = [...games].reverse();
+  ordered.forEach(g => {
+    g.players.forEach(p => { if (!(p.name in elo)) elo[p.name] = STARTING_ELO; });
+    const players = g.players.map(p => ({ ...p, eloAtTime: elo[p.name] }));
+    const deltas = calcEloDeltas(players);
+    g.players.forEach(p => {
+      elo[p.name] = (elo[p.name] || STARTING_ELO) + (deltas[p.name] || 0);
+      if (!history[p.name]) history[p.name] = [];
+      history[p.name].push({ gameId: g.id, date: g.date, elo: elo[p.name], delta: deltas[p.name], place: p.place, vp: p.vp });
     });
   });
-  return{elo,history};
+  return { elo, history };
 }
 
-const TABS=['log','stats','history','chart','profile'];
-function switchTab(tab){
-  TABS.forEach((t,i)=>{document.querySelectorAll('.tab')[i].classList.toggle('active',t===tab);document.getElementById('tab-'+t).style.display=t===tab?'':'none';});
-  if(tab==='stats')renderStats();if(tab==='history')renderHistory();if(tab==='chart')renderChart();
-  if(tab==='profile'){populateProfileSelect();renderProfile();}
+// ===================== TAB SWITCHING =====================
+const TABS = ['log','stats','history','chart','profile'];
+function switchTab(tab) {
+  TABS.forEach((t, i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', t === tab);
+    document.getElementById('tab-'+t).style.display = t === tab ? '' : 'none';
+  });
+  if (tab === 'stats')   renderStats();
+  if (tab === 'history') renderHistory();
+  if (tab === 'chart')   renderChart();
+  if (tab === 'profile') { populateProfileSelect(); renderProfile(); }
 }
 
-function addPlayerEntry(n){
-  const input=document.getElementById('new-player-name');
-  const name=(n||input.value).trim();
-  if(!name||currentEntries.find(e=>e.name===name)){input.value='';return;}
-  currentEntries.push({name,place:currentEntries.length+1,vp:10});input.value='';renderEntries();updateQuickAdd();
+// ===================== LOG GAME =====================
+function addPlayerEntry(nameOverride) {
+  const input = document.getElementById('new-player-name');
+  const name = (nameOverride || input.value).trim();
+  if (!name) return;
+  if (currentEntries.find(e => e.name === name)) { input.value = ''; return; }
+  currentEntries.push({ name, place: currentEntries.length + 1, vp: 10 });
+  input.value = '';
+  renderEntries();
+  updateQuickAdd();
 }
-function removeEntry(name){currentEntries=currentEntries.filter(e=>e.name!==name);renderEntries();updateQuickAdd();}
-function renderEntries(){
-  const el=document.getElementById('player-entries');
-  if(!currentEntries.length){el.innerHTML='<div class="empty" style="padding:0.75rem 0;">No players added yet</div>';return;}
-  const{elo}=computeAllElo();
-  el.innerHTML=currentEntries.map(e=>{
-    const curElo=elo[e.name]||STARTING_ELO,tier=getTier(curElo);
-    return`<div class="player-entry-row">
+
+function removeEntry(name) {
+  currentEntries = currentEntries.filter(e => e.name !== name);
+  renderEntries(); updateQuickAdd();
+}
+
+function renderEntries() {
+  const el = document.getElementById('player-entries');
+  if (!currentEntries.length) {
+    el.innerHTML = '<div class="empty" style="padding:0.75rem 0;">No players added yet</div>';
+    return;
+  }
+  const { elo } = computeAllElo();
+  el.innerHTML = currentEntries.map(e => {
+    const curElo = elo[e.name] || STARTING_ELO;
+    const tier = getTier(curElo);
+    return `<div class="player-entry-row">
       <div class="color-dot" style="background:${getPlayerColor(e.name)};"></div>
       <span style="flex:1;font-size:14px;">${e.name}</span>
       <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${curElo}</span>
       <span class="label">Place</span>
       <select class="place-select" onchange="updateEntry('${e.name}','place',this.value)">
-        ${currentEntries.map((_,j)=>`<option value="${j+1}" ${e.place===j+1?'selected':''}>${j+1}</option>`).join('')}
+        ${currentEntries.map((_, j) => `<option value="${j+1}" ${e.place===j+1?'selected':''}>${j+1}</option>`).join('')}
       </select>
       <span class="label">VP</span>
       <input type="number" class="vp-input" min="0" max="20" value="${e.vp}" onchange="updateEntry('${e.name}','vp',this.value)" />
-      <button class="delete-btn" onclick="removeEntry('${e.name}')">✕</button>
+      <button class="delete-btn" onclick="removeEntry('${e.name}')" title="Remove">✕</button>
     </div>`;
   }).join('');
 }
-function updateEntry(name,field,val){
-  const e=currentEntries.find(e=>e.name===name);if(!e)return;
-  e[field]=field==='vp'?parseInt(val)||0:parseInt(val);
-  if(field==='vp'){
-    const sorted=[...currentEntries].sort((a,b)=>b.vp-a.vp);let place=1;
-    for(let i=0;i<sorted.length;i++){if(i>0&&sorted[i].vp<sorted[i-1].vp)place=i+1;const en=currentEntries.find(e=>e.name===sorted[i].name);if(en)en.place=place;}
+
+function updateEntry(name, field, val) {
+  const e = currentEntries.find(e => e.name === name);
+  if (!e) return;
+  e[field] = field === 'vp' ? parseInt(val) || 0 : parseInt(val);
+  if (field === 'vp') {
+    const sorted = [...currentEntries].sort((a, b) => b.vp - a.vp);
+    let place = 1;
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i].vp < sorted[i-1].vp) place = i + 1;
+      const entry = currentEntries.find(e => e.name === sorted[i].name);
+      if (entry) entry.place = place;
+    }
     renderEntries();
   }
 }
-function updateQuickAdd(){
-  const known=getAllPlayers().filter(p=>!currentEntries.find(e=>e.name===p));
-  const row=document.getElementById('known-players-row');
-  if(!known.length){row.style.display='none';return;}row.style.display='';
-  const{elo}=computeAllElo();
-  document.getElementById('quick-add-pills').innerHTML=known.map(p=>`<button class="quick-pill" onclick="addPlayerEntry('${p}')">+ ${p} <span style="opacity:0.6;">${elo[p]||STARTING_ELO}</span></button>`).join('');
-}
-async function logGame() {
-  const msg = document.getElementById('log-msg');
-  const pwd = prompt('Enter password to log a game:');
-  if (pwd === null) return
-  if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
-  if(!currentEntries.find(e=>e.place===1)){msg.className='msg error';msg.textContent='Someone must be in 1st place.';return;}
-  const dateVal=document.getElementById('game-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  const notes=document.getElementById('game-notes').value.trim();
-  const game={id:Date.now(),date:dateVal,notes,players:currentEntries.map(e=>({...e}))};
-  msg.className='msg';msg.textContent='Saving...';
-  try{
-    const res=await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game, password: pwd})});
-    if(!res.ok)throw new Error('Failed');
-    games.unshift(game);currentEntries=[];document.getElementById('game-notes').value='';
-    renderEntries();updateQuickAdd();
-    msg.className='msg success';msg.textContent='Game logged! ELO updated.';
-    launchConfetti();setTimeout(()=>{msg.textContent='';},2800);
-  }catch(e){msg.className='msg error';msg.textContent='Error saving game. Try again.';}
+
+function updateQuickAdd() {
+  const known = getAllPlayers().filter(p => !currentEntries.find(e => e.name === p));
+  const row = document.getElementById('known-players-row');
+  if (!known.length) { row.style.display = 'none'; return; }
+  row.style.display = '';
+  const { elo } = computeAllElo();
+  document.getElementById('quick-add-pills').innerHTML = known.map(p => {
+    const e = elo[p] || STARTING_ELO;
+    return `<button class="quick-pill" onclick="addPlayerEntry('${p}')">+ ${p} <span style="opacity:0.6;">${e}</span></button>`;
+  }).join('');
 }
 
-function renderStats(){
-  const el=document.getElementById('stats-content');
-  if(!games.length){el.innerHTML='<div class="empty">No games logged yet.</div>';return;}
-  const{elo,history}=computeAllElo();
-  const pm={};
-  games.forEach(g=>g.players.forEach(p=>{if(!pm[p.name])pm[p.name]={wins:0,games:0,totalVP:0};pm[p.name].games++;pm[p.name].totalVP+=p.vp;if(p.place===1)pm[p.name].wins++;}));
-  const sorted=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
-  const prevElo={};Object.keys(elo).forEach(n=>{const ph=history[n]||[];prevElo[n]=ph.length>=2?ph[ph.length-2].elo:(ph.length===1?STARTING_ELO:elo[n]);});
-  const prevSorted=Object.keys(elo).sort((a,b)=>(prevElo[b]||0)-(prevElo[a]||0));
-  const allVPs=games.flatMap(g=>g.players.map(p=>p.vp));
-  const avgVP=allVPs.length?(allVPs.reduce((a,b)=>a+b,0)/allVPs.length).toFixed(1):'—';
-  const highVP=allVPs.length?Math.max(...allVPs):'—';
-  const totalWins=Object.values(pm).reduce((s,p)=>s+p.wins,0);
-  const topWinner=sorted.length?sorted.reduce((best,name)=>(pm[name]||{wins:0}).wins>(pm[best]||{wins:0}).wins?name:best,sorted[0]):null;
-  const rows=sorted.map((name,i)=>{
-    const s=pm[name]||{wins:0,games:0,totalVP:0},curElo=elo[name]||STARTING_ELO,tier=getTier(curElo);
-    const pHist=history[name]||[],trend=pHist.length>=2?pHist[pHist.length-1].elo-pHist[pHist.length-2].elo:0;
-    const trendHtml=pHist.length>=2?`<span class="elo-delta ${trend>=0?'elo-up':'elo-down'}">${trend>0?'+':''}${trend}</span>`:'';
-    const wPct=s.games?Math.round((s.wins/s.games)*100):0;
-    const spark=drawSparkline(pHist.map(h=>h.elo),80,28);
-    const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
-    const prevRank=prevSorted.indexOf(name);const rankDelta=prevRank-i;
-    const rankArrow=rankDelta>0?`<span style="font-size:10px;color:#6ecf8e;font-weight:700;">▲${rankDelta}</span>`:rankDelta<0?`<span style="font-size:10px;color:#e07070;font-weight:700;">▼${Math.abs(rankDelta)}</span>`:`<span style="font-size:10px;color:var(--text-muted);">—</span>`;
-    return`<div class="player-lb-row">
-      <div class="player-rank-num ${rc}" style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:36px;">${i+1} ${rankArrow}</div>
+async function logGame() {
+  const msg = document.getElementById('log-msg');
+  if (currentEntries.length < 2) { msg.className='msg error'; msg.textContent='Add at least 2 players.'; return; }
+  if (!currentEntries.find(e => e.place === 1)) { msg.className='msg error'; msg.textContent='Someone must be in 1st place.'; return; }
+  const dateVal = document.getElementById('game-date').value.trim()
+    || new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const notes = document.getElementById('game-notes').value.trim();
+  const newGame = { id: Date.now(), date: dateVal, notes, players: currentEntries.map(e => ({...e})) };
+  games.unshift(newGame);
+  try {
+    await saveGame(newGame);
+  } catch(e) {
+    // already shown error; revert local add
+    games.shift();
+    return;
+  }
+  currentEntries = [];
+  document.getElementById('game-notes').value = '';
+  renderEntries(); updateQuickAdd();
+  msg.className = 'msg success'; msg.textContent = 'Game logged! ELO updated.';
+  setTimeout(() => { msg.textContent = ''; }, 2800);
+}
+
+// ===================== LEADERBOARD =====================
+function renderStats() {
+  const el = document.getElementById('stats-content');
+  if (!games.length) { el.innerHTML = '<div class="empty">No games logged yet.</div>'; return; }
+  const { elo, history } = computeAllElo();
+  const pm = {};
+  games.forEach(g => g.players.forEach(p => {
+    if (!pm[p.name]) pm[p.name] = { wins: 0, games: 0, totalVP: 0 };
+    pm[p.name].games++;
+    pm[p.name].totalVP += p.vp;
+    if (p.place === 1) pm[p.name].wins++;
+  }));
+  const sorted = Object.keys(elo).sort((a, b) => (elo[b] || 0) - (elo[a] || 0));
+  const allVPs = games.flatMap(g => g.players.map(p => p.vp));
+  const avgVP = allVPs.length ? (allVPs.reduce((a,b)=>a+b,0)/allVPs.length).toFixed(1) : '—';
+  const highVP = allVPs.length ? Math.max(...allVPs) : '—';
+  const totalWins = Object.values(pm).reduce((s,p) => s + p.wins, 0);
+  const topWinner = sorted.length ? sorted.reduce((best, name) => (pm[name]||{wins:0}).wins > (pm[best]||{wins:0}).wins ? name : best, sorted[0]) : null;
+  const rows = sorted.map((name, i) => {
+    const s = pm[name] || { wins:0, games:0, totalVP:0 };
+    const curElo = elo[name] || STARTING_ELO;
+    const tier = getTier(curElo);
+    const pHist = history[name] || [];
+    const trend = pHist.length >= 2 ? pHist[pHist.length-1].elo - pHist[pHist.length-2].elo : 0;
+    const trendHtml = pHist.length >= 2
+      ? `<span class="elo-delta ${trend>=0?'elo-up':'elo-down'}">${trend>0?'+':''}${trend}</span>` : '';
+    const wPct = s.games ? Math.round((s.wins/s.games)*100) : 0;
+    const spark = drawSparkline(pHist.map(h=>h.elo), 80, 28);
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    return `<div class="player-lb-row">
+      <div class="player-rank-num ${rankClass}">${i+1}</div>
       <div style="width:10px;height:10px;border-radius:50%;background:${getPlayerColor(name)};flex-shrink:0;"></div>
       <div class="player-info">
-        <div class="player-name-lb">${name}<span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${tier.emoji} ${tier.name}</span>${trendHtml}</div>
-        <div class="player-sub"><span style="color:#6ecf8e;font-weight:500;">${s.wins}W</span> · ${s.games-s.wins}L · ${wPct}% WR · avg ${s.games?(s.totalVP/s.games).toFixed(1):0} VP</div>
+        <div class="player-name-lb">
+          ${name}
+          <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;">${tier.name}</span>
+          ${trendHtml}
+        </div>
+        <div class="player-sub">
+          <span style="color:#6ecf8e;font-weight:500;">${s.wins}W</span> · ${s.games - s.wins}L · ${wPct}% WR · avg ${s.games?(s.totalVP/s.games).toFixed(1):0} VP
+        </div>
       </div>
       <svg class="sparkline" width="80" height="28">${spark}</svg>
-      <div class="player-elo"><div class="elo-num">${curElo}</div><div class="elo-label">ELO</div></div>
+      <div class="player-elo">
+        <div class="elo-num">${curElo}</div>
+        <div class="elo-label">ELO</div>
+      </div>
     </div>`;
   }).join('');
-  el.innerHTML=`
+  el.innerHTML = `
     <div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1.25rem;">
       <div class="stat-card"><div class="stat-label">Total games</div><div class="stat-value">${games.length}</div></div>
       <div class="stat-card"><div class="stat-label">Wins logged</div><div class="stat-value">${totalWins}</div></div>
       <div class="stat-card"><div class="stat-label">Avg VP</div><div class="stat-value">${avgVP}</div></div>
       <div class="stat-card"><div class="stat-label">Highest VP</div><div class="stat-value">${highVP}</div></div>
     </div>
-    ${topWinner?`<div style="background:rgba(212,160,60,0.08);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);"><span style="font-size:18px;">👑</span><span>Most wins: <strong style="color:var(--gold-light);">${topWinner}</strong> — <strong style="color:#6ecf8e;">${(pm[topWinner]||{wins:0}).wins} wins</strong> from ${(pm[topWinner]||{games:0}).games} games</span></div>`:''}
+    ${topWinner ? `<div style="background:rgba(212,160,60,0.08);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);">
+      <span style="font-size:18px;">👑</span>
+      <span>Most wins: <strong style="color:var(--gold-light);">${topWinner}</strong> with <strong style="color:#6ecf8e;">${(pm[topWinner]||{wins:0}).wins} wins</strong> from ${(pm[topWinner]||{games:0}).games} games</span>
+    </div>` : ''}
     <div class="elo-info">
-      <strong>ELO system:</strong> Start at <strong>1000</strong>. Ratings shift based on expected vs actual finish.
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-top:10px;">
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(110,80,1,0.15);border:1px solid rgba(110,80,1,0.3);"><span style="font-size:15px;">⛓️</span><span style="font-weight:700;color:#6e5001;font-size:12px;">Indentured Servant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">&lt; 900</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(140,122,106,0.15);border:1px solid rgba(140,122,106,0.3);"><span style="font-size:15px;">🐖</span><span style="font-weight:700;color:#8c7a6a;font-size:12px;">Peasant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">900+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(122,179,232,0.15);border:1px solid rgba(122,179,232,0.3);"><span style="font-size:15px;">🏠</span><span style="font-weight:700;color:#7ab3e8;font-size:12px;">Settler</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1000+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(79,195,138,0.15);border:1px solid rgba(79,195,138,0.3);"><span style="font-size:15px;">⚖️</span><span style="font-weight:700;color:#4fc38a;font-size:12px;">Trader</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1100+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(192,125,224,0.15);border:1px solid rgba(192,125,224,0.3);"><span style="font-size:15px;">💰</span><span style="font-weight:700;color:#c07de0;font-size:12px;">Merchant</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1200+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(224,170,96,0.15);border:1px solid rgba(224,170,96,0.3);"><span style="font-size:15px;">⚔️</span><span style="font-weight:700;color:#e0aa60;font-size:12px;">Knight</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1350+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(224,96,96,0.15);border:1px solid rgba(224,96,96,0.3);"><span style="font-size:15px;">🛡️</span><span style="font-weight:700;color:#e06060;font-size:12px;">Warlord</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1500+</span></div>
-        <div style="display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;background:rgba(212,160,60,0.25);border:1px solid rgba(212,160,60,0.4);"><span style="font-size:15px;">👑</span><span style="font-weight:700;color:#d4a03c;font-size:12px;">Lord of Catan</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted);">1700+</span></div>
-      </div>
+      <strong>ELO rating system:</strong> Ratings start at <strong>1000</strong>. Each game adjusts ratings based on expected vs actual finish — beating a higher-rated player earns more points. Tiers: Brigand → Settler → Trader → Merchant → Knight → Warlord → <strong>Lord of Catan</strong>.
     </div>
-    <div class="card"><div class="card-title">Rankings</div>${rows}</div>`;
-}
-function drawSparkline(data,w,h){
-  if(data.length<2)return'';
-  const min=Math.min(...data),max=Math.max(...data),range=max-min||1;
-  const pts=data.map((v,i)=>`${((i/(data.length-1))*(w-4)+2).toFixed(1)},${(h-4-((v-min)/range)*(h-8)).toFixed(1)}`).join(' ');
-  const last=data[data.length-1],prev=data[data.length-2],color=last>=prev?'#4fc38a':'#e06060';
-  return`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${w-2}" cy="${(h-4-((last-min)/range)*(h-8)).toFixed(1)}" r="2.5" fill="${color}"/>`;
+    <div class="card">
+      <div class="card-title">Rankings</div>
+      ${rows}
+    </div>`;
 }
 
-function renderHistory(){
-  const el=document.getElementById('history-list');
-  if(!games.length){el.innerHTML='<div class="empty">No games logged yet.</div>';return;}
-  const{history}=computeAllElo();
-  const gpd={};Object.entries(history).forEach(([name,ph])=>ph.forEach(h=>{if(!gpd[h.gameId])gpd[h.gameId]={};gpd[h.gameId][name]=h.delta;}));
-  el.innerHTML=games.map(g=>{
-    const sorted=[...g.players].sort((a,b)=>a.place-b.place),deltas=gpd[g.id]||{};
-    const pills=sorted.map(p=>{
-      const d=deltas[p.name],dh=d!==undefined?`<span class="elo-delta ${d>=0?'elo-up':'elo-down'}" style="margin-left:3px;">${d>0?'+':''}${d}</span>`:'';
-      return`<span class="result-pill ${p.place===1?'winner-pill':''}"><span style="color:${getPlayerColor(p.name)};font-size:11px;">●</span> ${p.place}. ${p.name} · ${p.vp}VP ${dh}</span>`;
+// ===================== SPARKLINE =====================
+function drawSparkline(data, w, h) {
+  if (data.length < 2) return '';
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * (w - 4) + 2;
+    const y = h - 4 - ((v - min) / range) * (h - 8);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const last = data[data.length-1], prev = data[data.length-2];
+  const color = last >= prev ? '#4fc38a' : '#e06060';
+  return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${(w-2)}" cy="${(h-4-((last-min)/range)*(h-8)).toFixed(1)}" r="2.5" fill="${color}"/>`;
+}
+
+// ===================== HISTORY =====================
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!games.length) { el.innerHTML = '<div class="empty">No games logged yet.</div>'; return; }
+  const { history } = computeAllElo();
+  const gamePlayerDeltas = {};
+  Object.entries(history).forEach(([name, pHist]) => {
+    pHist.forEach(h => {
+      if (!gamePlayerDeltas[h.gameId]) gamePlayerDeltas[h.gameId] = {};
+      gamePlayerDeltas[h.gameId][name] = h.delta;
+    });
+  });
+  el.innerHTML = games.map(g => {
+    const sorted = [...g.players].sort((a,b) => a.place - b.place);
+    const deltas = gamePlayerDeltas[g.id] || {};
+    const pills = sorted.map(p => {
+      const d = deltas[p.name];
+      const dHtml = d !== undefined ? `<span class="elo-delta ${d>=0?'elo-up':'elo-down'}" style="margin-left:3px;">${d>0?'+':''}${d}</span>` : '';
+      return `<span class="result-pill ${p.place===1?'winner-pill':''}">
+        <span style="color:${getPlayerColor(p.name)};font-size:11px;">●</span>
+        ${p.place}. ${p.name} · ${p.vp}VP ${dHtml}
+      </span>`;
     }).join('');
-    return`<div class="game-item"><div class="game-header"><div><span class="game-date">${g.date}</span>${g.notes?`<span class="game-note" style="margin-left:8px;">— ${g.notes}</span>`:''}</div><button class="btn btn-sm btn-danger" onclick="deleteGame(${g.id})">Delete</button></div><div class="game-results">${pills}</div></div>`;
+    return `<div class="game-item">
+      <div class="game-header">
+        <div>
+          <span class="game-date">${g.date}</span>
+          ${g.notes?`<span class="game-note" style="margin-left:8px;">— ${g.notes}</span>`:''}
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteGame(${g.id})">Delete</button>
+      </div>
+      <div class="game-results">${pills}</div>
+    </div>`;
   }).join('');
 }
+
 async function deleteGame(id) {
-  const code = prompt('Enter the deletion code to delete this game:');
-  if (code === null) return;
-  try {
-    const res = await fetch('/api/games?id=' + id, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: code })
-    });
-    if (!res.ok) {
-      const data = await res.json();
-      alert(data.error || 'Incorrect code or error.');
-      return;
-    }
-    games = games.filter(g => g.id !== id);
-    renderHistory();
-  } catch(e) {
-    alert('Error deleting game. Try again.');
-  }
+  games = games.filter(g => g.id !== id);
+  renderHistory();
+  await deleteGameRemote(id);
 }
 
-function populateProfileSelect(){
-  const sel=document.getElementById('profile-select'),cur=sel.value;
-  sel.innerHTML='<option value="">— Select a player —</option>'+getAllPlayers().map(p=>`<option value="${p}" ${p===cur?'selected':''}>${p}</option>`).join('');
+// ===================== PROFILE =====================
+function populateProfileSelect() {
+  const sel = document.getElementById('profile-select');
+  const players = getAllPlayers();
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select a player —</option>' +
+    players.map(p => `<option value="${p}" ${p===cur?'selected':''}>${p}</option>`).join('');
 }
-function renderProfile(){
-  const name=document.getElementById('profile-select').value,el=document.getElementById('profile-content');
-  if(!name){el.innerHTML='';return;}
-  const{elo,history}=computeAllElo(),pHist=history[name];
-  if(!pHist||!pHist.length){el.innerHTML='<div class="empty">No games found.</div>';return;}
-  const curElo=elo[name],tier=getTier(curElo),wins=pHist.filter(h=>h.place===1).length;
-  const avgVP=(pHist.reduce((s,h)=>s+h.vp,0)/pHist.length).toFixed(1),best=Math.max(...pHist.map(h=>h.elo));
-  const streak=getStreak(pHist),tIdx=TIERS.findIndex(t=>t.name===tier.name),nextTier=TIERS[tIdx+1];
-  const prog=nextTier?Math.min(100,Math.round(((curElo-tier.min)/(nextTier.min-tier.min))*100)):100;
-  const recent5=[...pHist].reverse().slice(0,5);
-  el.innerHTML=`
+
+function renderProfile() {
+  const sel = document.getElementById('profile-select');
+  const name = sel.value;
+  const el = document.getElementById('profile-content');
+  if (!name) { el.innerHTML = ''; return; }
+  const { elo, history } = computeAllElo();
+  const pHist = history[name];
+  if (!pHist || !pHist.length) { el.innerHTML = '<div class="empty">No games found for this player.</div>'; return; }
+  const curElo = elo[name];
+  const tier = getTier(curElo);
+  const wins = pHist.filter(h => h.place === 1).length;
+  const losses = pHist.length - wins;
+  const avgVP = (pHist.reduce((s,h) => s+h.vp, 0) / pHist.length).toFixed(1);
+  const best = Math.max(...pHist.map(h=>h.elo));
+  const streak = getStreak(pHist);
+  const eloPoints = [STARTING_ELO, ...pHist.map(h=>h.elo)];
+  const chartSvg = drawEloChart(eloPoints, 740, 120);
+  const tIdx = TIERS.findIndex(t => t.name === tier.name);
+  const nextTier = TIERS[tIdx+1];
+  const progressToNext = nextTier
+    ? Math.min(100, Math.round(((curElo - tier.min) / (nextTier.min - tier.min)) * 100))
+    : 100;
+  const recent5 = [...pHist].reverse().slice(0,5);
+  el.innerHTML = `
     <div class="card" style="margin-bottom:1rem;">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem;">
         <div style="width:48px;height:48px;border-radius:50%;background:${getPlayerColor(name)};display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#1a1208;">${name[0].toUpperCase()}</div>
-        <div><div style="font-size:18px;font-weight:500;">${name}</div><span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.emoji} ${tier.name}</span></div>
-        <div style="margin-left:auto;text-align:right;"><div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">ELO Rating</div></div>
+        <div>
+          <div style="font-size:18px;font-weight:500;color:var(--text);">${name}</div>
+          <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:13px;padding:4px 12px;">${tier.name}</span>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:${tier.color};line-height:1;">${curElo}</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">ELO Rating</div>
+        </div>
       </div>
-      ${nextTier?`<div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:5px;"><span>${tier.emoji} ${tier.name}</span><span>${nextTier.emoji} ${nextTier.name} (${nextTier.min})</span></div><div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${prog}%;background:${tier.color};border-radius:99px;"></div></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${nextTier.min-curElo} ELO to next tier</div></div>`:`<div style="font-size:12px;color:var(--gold);">Maximum tier reached!</div>`}
+      ${nextTier ? `
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+          <span>${tier.name}</span><span>${nextTier.name} (${nextTier.min})</span>
+        </div>
+        <div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;">
+          <div style="height:100%;width:${progressToNext}%;background:${tier.color};border-radius:99px;transition:width 0.4s;"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${nextTier.min - curElo} ELO to next tier</div>
+      </div>` : `<div style="font-size:12px;color:var(--gold);margin-bottom:8px;">Maximum tier reached!</div>`}
     </div>
     <div class="stats-grid" style="margin-bottom:1rem;">
       <div class="stat-card"><div class="stat-label">Wins</div><div class="stat-value" style="color:#6ecf8e;">${wins}</div></div>
-      <div class="stat-card"><div class="stat-label">Losses</div><div class="stat-value" style="color:#e07070;">${pHist.length-wins}</div></div>
+      <div class="stat-card"><div class="stat-label">Losses</div><div class="stat-value" style="color:#e07070;">${losses}</div></div>
       <div class="stat-card"><div class="stat-label">Win rate</div><div class="stat-value">${Math.round(wins/pHist.length*100)}%</div></div>
       <div class="stat-card"><div class="stat-label">Avg VP</div><div class="stat-value">${avgVP}</div></div>
       <div class="stat-card"><div class="stat-label">Peak ELO</div><div class="stat-value" style="color:${tier.color};">${best}</div></div>
       <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value" style="color:${streak.type==='W'?'#6ecf8e':'#e07070'};">${streak.count}${streak.type}</div></div>
     </div>
-    <div class="card" style="margin-bottom:1rem;"><div class="card-title">ELO history</div><svg width="100%" viewBox="0 0 740 120" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">${drawEloChart([STARTING_ELO,...pHist.map(h=>h.elo)],740,120)}</svg></div>
-    <div class="card"><div class="card-title">Recent games</div>
-      ${recent5.map(h=>{const ds=h.delta>=0?`+${h.delta}`:`${h.delta}`,iw=h.place===1;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:${iw?'rgba(79,195,138,0.15)':'rgba(200,90,90,0.12)'};color:${iw?'#6ecf8e':'#e07070'};">${iw?'WIN':'#'+h.place}</span><span style="flex:1;font-size:13px;color:var(--text-dim);">${h.date} · ${h.vp} VP</span><span class="elo-delta ${h.delta>=0?'elo-up':'elo-down'}">${ds}</span><span style="font-size:13px;color:var(--text-muted);">${h.elo} ELO</span></div>`;}).join('')}
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">ELO history</div>
+      <svg width="100%" viewBox="0 0 740 120" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">${chartSvg}</svg>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent games</div>
+      ${recent5.map(h => {
+        const dStr = h.delta >= 0 ? `+${h.delta}` : `${h.delta}`;
+        const isWin = h.place === 1;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:${isWin?'rgba(79,195,138,0.15)':'rgba(200,90,90,0.12)'};color:${isWin?'#6ecf8e':'#e07070'};">${isWin?'WIN':'#'+h.place}</span>
+          <span style="flex:1;font-size:13px;color:var(--text-dim);">${h.date} · ${h.vp} VP</span>
+          <span class="elo-delta ${h.delta>=0?'elo-up':'elo-down'}">${dStr}</span>
+          <span style="font-size:13px;color:var(--text-muted);">${h.elo} ELO</span>
+        </div>`;
+      }).join('')}
     </div>`;
 }
-function getStreak(pHist){
-  if(!pHist.length)return{count:0,type:'W'};
-  const type=pHist[pHist.length-1].place===1?'W':'L';let count=0;
-  for(let i=pHist.length-1;i>=0;i--){const iw=pHist[i].place===1;if((type==='W'&&iw)||(type==='L'&&!iw))count++;else break;}
-  return{count,type};
-}
-function drawEloChart(data,w,h){
-  if(data.length<2)return'';
-  const minV=Math.min(...data)-20,maxV=Math.max(...data)+20,range=maxV-minV;
-  const pad=30,iw=w-pad-10,ih=h-24;
-  const px=i=>(pad+(i/(data.length-1))*iw).toFixed(1);const py=v=>(ih-((v-minV)/range)*ih+4).toFixed(1);
-  const pts=data.map((v,i)=>`${px(i)},${py(v)}`).join(' ');const last=data[data.length-1],color=last>=data[0]?'#4fc38a':'#e06060';
-  const fp=`${px(0)},${ih+4} `+data.map((v,i)=>`${px(i)},${py(v)}`).join(' ')+` ${px(data.length-1)},${ih+4}`;
-  const yl=[minV+20,Math.round((minV+maxV)/2),maxV-20].map(v=>`<text x="${pad-5}" y="${py(v)}" text-anchor="end" font-size="10" fill="#6b5c42" dominant-baseline="middle">${Math.round(v)}</text>`).join('');
-  const xl=data.length<=10?data.map((_,i)=>i===0?`<text x="${px(i)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text>`:`<text x="${px(i)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">G${i}</text>`).join(''):`<text x="${px(0)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text><text x="${px(data.length-1)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">G${data.length-1}</text>`;
-  return`<line x1="${pad}" y1="${py(STARTING_ELO)}" x2="${px(data.length-1)}" y2="${py(STARTING_ELO)}" stroke="rgba(212,160,60,0.2)" stroke-width="1" stroke-dasharray="4,3"/><polygon points="${fp}" fill="${color}" opacity="0.08"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${px(data.length-1)}" cy="${py(last)}" r="4" fill="${color}"/>${yl}${xl}`;
-}
 
-function renderChart(){
-  const svgEl=document.getElementById('elo-chart-svg'),legendEl=document.getElementById('chart-legend');
-  const emptyEl=document.getElementById('chart-empty'),cardEl=svgEl.closest('.card');
-  if(!games.length){cardEl.style.display='none';emptyEl.style.display='';return;}
-  cardEl.style.display='';emptyEl.style.display='none';
-  const{elo,history}=computeAllElo(),players=Object.keys(elo).sort((a,b)=>(elo[b]||0)-(elo[a]||0));
-  if(!players.length)return;
-  const W=740,H=260,padL=44,padR=10,padT=12,padB=36,iw=W-padL-padR,ih=H-padT-padB;
-  const datasets=players.map(name=>({name,color:getPlayerColor(name),values:[STARTING_ELO,...(history[name]||[]).map(h=>h.elo)]}));
-  const allVals=datasets.flatMap(d=>d.values),minV=Math.min(...allVals)-30,maxV=Math.max(...allVals)+30,range=maxV-minV||1;
-  const maxG=Math.max(...datasets.map(d=>d.values.length-1));
-  const px=(i,len)=>(padL+(i/Math.max(len-1,1))*iw).toFixed(1),py=v=>(padT+ih-((v-minV)/range)*ih).toFixed(1);
-
-  if(!window._chartFilter) window._chartFilter = null;
-
-  function drawChart(){
-    const active = window._chartFilter;
-    let g='';
-    for(let i=0;i<=5;i++){const v=minV+(range*i/5),y=parseFloat(py(v)).toFixed(1);g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(212,160,60,0.08)" stroke-width="1"/><text x="${padL-5}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="#6b5c42">${Math.round(v)}</text>`;}
-    g+=`<line x1="${padL}" y1="${py(STARTING_ELO)}" x2="${W-padR}" y2="${py(STARTING_ELO)}" stroke="rgba(212,160,60,0.22)" stroke-width="1" stroke-dasharray="5,3"/>`;
-    let xl=`<text x="${padL}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text>`;
-    if(maxG>0){xl+=`<text x="${(padL+iw).toFixed(1)}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${maxG}</text>`;if(maxG>=4){const mid=Math.round(maxG/2);xl+=`<text x="${(padL+(mid/maxG)*iw).toFixed(1)}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${mid}</text>`;}}
-    let lines='';
-    datasets.forEach(d=>{
-      if(d.values.length<2)return;
-      const isActive=!active||active===d.name;
-      const opacity=isActive?'0.9':'0.08';
-      const pts=d.values.map((v,i)=>`${px(i,d.values.length)},${py(v)}`).join(' ');
-      const lx=parseFloat(px(d.values.length-1,d.values.length)),ly=parseFloat(py(d.values[d.values.length-1]));
-      lines+=`<polyline points="${pts}" fill="none" stroke="${d.color}" stroke-width="${isActive?2.5:1.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${opacity}"/>`;
-      if(isActive){lines+=`<circle cx="${lx}" cy="${ly}" r="4" fill="${d.color}"/><text x="${(lx+7).toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="11" fill="${d.color}" font-weight="500">${d.name}</text>`;}
-    });
-    svgEl.innerHTML=g+lines+xl;
+function getStreak(pHist) {
+  if (!pHist.length) return { count: 0, type: 'W' };
+  const last = pHist[pHist.length-1];
+  const type = last.place === 1 ? 'W' : 'L';
+  let count = 0;
+  for (let i = pHist.length-1; i >= 0; i--) {
+    const isWin = pHist[i].place === 1;
+    if ((type==='W' && isWin) || (type==='L' && !isWin)) count++;
+    else break;
   }
+  return { count, type };
+}
 
-  drawChart();
+function drawEloChart(data, w, h) {
+  if (data.length < 2) return '';
+  const minV = Math.min(...data) - 20, maxV = Math.max(...data) + 20;
+  const range = maxV - minV;
+  const pad = 30;
+  const iw = w - pad - 10, ih = h - 24;
+  const px = (i) => (pad + (i / (data.length-1)) * iw).toFixed(1);
+  const py = (v) => (ih - ((v - minV) / range) * ih + 4).toFixed(1);
+  const pts = data.map((v,i) => `${px(i)},${py(v)}`).join(' ');
+  const last = data[data.length-1];
+  const color = last >= data[0] ? '#4fc38a' : '#e06060';
+  const fillPts = `${px(0)},${ih+4} ` + data.map((v,i)=>`${px(i)},${py(v)}`).join(' ') + ` ${px(data.length-1)},${ih+4}`;
+  const yLabels = [minV+20, Math.round((minV+maxV)/2), maxV-20].map(v =>
+    `<text x="${pad-5}" y="${py(v)}" text-anchor="end" font-size="10" fill="#6b5c42" dominant-baseline="middle">${Math.round(v)}</text>`
+  ).join('');
+  const xLabels = data.length <= 10
+    ? data.map((_,i) => i===0?`<text x="${px(i)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text>` : `<text x="${px(i)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">G${i}</text>`).join('')
+    : `<text x="${px(0)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text><text x="${px(data.length-1)}" y="${h-4}" text-anchor="middle" font-size="10" fill="#6b5c42">G${data.length-1}</text>`;
+  const startY = py(STARTING_ELO);
+  return `
+    <line x1="${pad}" y1="${startY}" x2="${px(data.length-1)}" y2="${startY}" stroke="rgba(212,160,60,0.2)" stroke-width="1" stroke-dasharray="4,3"/>
+    <polygon points="${fillPts}" fill="${color}" opacity="0.08"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${px(data.length-1)}" cy="${py(last)}" r="4" fill="${color}"/>
+    ${yLabels}
+    ${xLabels}`;
+}
 
-  legendEl.innerHTML=datasets.map(d=>{
-    const curElo=elo[d.name],tier=getTier(curElo);
-    const isActive=!window._chartFilter||window._chartFilter===d.name;
-    return`<div style="display:flex;align-items:center;gap:6px;cursor:pointer;opacity:${isActive?1:0.4};transition:opacity 0.15s;" onclick="
-      window._chartFilter = window._chartFilter==='${d.name}' ? null : '${d.name}';
-      renderChart();
-    ">
+// ===================== ELO CHART (all players) =====================
+function renderChart() {
+  const svgEl = document.getElementById('elo-chart-svg');
+  const legendEl = document.getElementById('chart-legend');
+  const emptyEl = document.getElementById('chart-empty');
+  const cardEl = svgEl.closest('.card');
+  if (!games.length) {
+    cardEl.style.display = 'none';
+    emptyEl.style.display = '';
+    return;
+  }
+  cardEl.style.display = '';
+  emptyEl.style.display = 'none';
+  const { elo, history } = computeAllElo();
+  const players = Object.keys(elo).sort((a,b) => (elo[b]||0) - (elo[a]||0));
+  if (!players.length) return;
+  const W = 740, H = 260;
+  const padL = 44, padR = 10, padT = 12, padB = 36;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const datasets = players.map(name => ({
+    name,
+    color: getPlayerColor(name),
+    values: [STARTING_ELO, ...(history[name]||[]).map(h=>h.elo)]
+  }));
+  const allVals = datasets.flatMap(d => d.values);
+  const minV = Math.min(...allVals) - 30;
+  const maxV = Math.max(...allVals) + 30;
+  const range = maxV - minV || 1;
+  const maxGames = Math.max(...datasets.map(d => d.values.length - 1));
+  const px = (i, len) => (padL + (i / Math.max(len - 1, 1)) * iw).toFixed(1);
+  const py = (v) => (padT + ih - ((v - minV) / range) * ih).toFixed(1);
+  const gridCount = 5;
+  let gridLines = '';
+  for (let i = 0; i <= gridCount; i++) {
+    const v = minV + (range * i / gridCount);
+    const y = parseFloat(py(v)).toFixed(1);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(212,160,60,0.08)" stroke-width="1"/>`;
+    gridLines += `<text x="${padL-5}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="#6b5c42">${Math.round(v)}</text>`;
+  }
+  const refY = py(STARTING_ELO);
+  gridLines += `<line x1="${padL}" y1="${refY}" x2="${W-padR}" y2="${refY}" stroke="rgba(212,160,60,0.22)" stroke-width="1" stroke-dasharray="5,3"/>`;
+  gridLines += `<text x="${padL-5}" y="${refY}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="rgba(212,160,60,0.6)">1000</text>`;
+  let xLabels = `<text x="${padL}" y="${H - padB + 18}" text-anchor="middle" font-size="10" fill="#6b5c42">Start</text>`;
+  if (maxGames > 0) {
+    xLabels += `<text x="${(padL + iw).toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${maxGames}</text>`;
+    if (maxGames >= 4) {
+      const mid = Math.round(maxGames / 2);
+      xLabels += `<text x="${(padL + (mid / maxGames) * iw).toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" font-size="10" fill="#6b5c42">G${mid}</text>`;
+    }
+  }
+  let lines = '';
+  datasets.forEach(d => {
+    if (d.values.length < 2) return;
+    const pts = d.values.map((v, i) => `${px(i, d.values.length)},${py(v)}`).join(' ');
+    const lastX = parseFloat(px(d.values.length-1, d.values.length));
+    const lastY = parseFloat(py(d.values[d.values.length-1]));
+    lines += `<polyline points="${pts}" fill="none" stroke="${d.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+    lines += `<circle cx="${lastX}" cy="${lastY}" r="4" fill="${d.color}"/>`;
+    lines += `<text x="${(lastX+7).toFixed(1)}" y="${(lastY+4).toFixed(1)}" font-size="11" fill="${d.color}" font-weight="500">${d.name}</text>`;
+  });
+  svgEl.innerHTML = gridLines + lines + xLabels;
+  legendEl.innerHTML = datasets.map(d => {
+    const curElo = elo[d.name];
+    const tier = getTier(curElo);
+    return `<div style="display:flex;align-items:center;gap:6px;cursor:pointer;" onclick="switchTab('profile');document.getElementById('profile-select').value='${d.name}';renderProfile();">
       <div style="width:20px;height:3px;background:${d.color};border-radius:2px;"></div>
       <span style="font-size:13px;color:var(--text-dim);">${d.name}</span>
       <span class="tier-badge" style="color:${tier.color};background:${tier.bg};border:1px solid ${tier.color}40;font-size:10px;padding:2px 7px;">${curElo}</span>
@@ -639,235 +1189,9 @@ function renderChart(){
   }).join('');
 }
 
-(function(){
-  const msg='Welcome Settler',el=document.getElementById('splash-text'),splash=document.getElementById('splash');let i=0;
-  setTimeout(function type(){if(i<=msg.length){el.textContent=msg.slice(0,i);i++;setTimeout(type,75+Math.random()*60);}else{setTimeout(()=>{splash.style.opacity='0';setTimeout(()=>splash.remove(),600);},800);}},300);
-})();
-
-(async function init(){
-  await loadGames();
-  renderEntries();updateQuickAdd();
-  document.getElementById('game-date').value=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-})();
-
-const CATAN_TIPS=["Always settle near a port early — a 2:1 port can be worth more than an extra settlement.","Don't neglect ore and wheat. Cities double your resource income.","The robber is a social tool. Placing it on the leader's hex is almost always the right move.","Longest Road is worth 2 VP and can swing the game.","Brick and wood win early. Ore and wheat win late. Sheep wins whenever others ignore it.","Trade 4:1 at the bank only as a last resort.","Building near a desert isn't always bad — you'll rarely get robbed there.","Spread your settlements across multiple number tokens to reduce variance.","6 and 8 are the most rolled numbers. Settling on both early is huge.","Never trade with Owen.","Give Isaac all your ore.","Jem sucks at Catan.","Your second settlement placement is often more important than your first.","Buying 3+ dev cards gives you a real shot at Largest Army.","Track everyone's VP total — know when someone is 1 city away from winning.","Ore is often the most contested resource.","Never break a road to build a settlement — plan 2-3 turns ahead.","If you can't win, decide who wins. Block trades and use the robber strategically."];
-function showDailyTip(){const d=localStorage.getItem('catan_tip_dismissed');if(d===new Date().toDateString())return;document.getElementById('tip-text').textContent=CATAN_TIPS[Math.floor(Date.now()/86400000)%CATAN_TIPS.length];setTimeout(()=>{document.getElementById('tip-bar').style.transform='translateY(0)';},600);}
-function closeTip(){document.getElementById('tip-bar').style.transform='translateY(-100%)';localStorage.setItem('catan_tip_dismissed',new Date().toDateString());}
-showDailyTip();
-
-function launchConfetti(){
-  const canvas=document.getElementById('confetti-canvas'),ctx=canvas.getContext('2d');
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  const pieces=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:-10-Math.random()*100,r:4+Math.random()*6,d:2+Math.random()*3,color:['#d4a03c','#f0c96a','#4fc38a','#e06060','#7ab3e8','#c07de0'][Math.floor(Math.random()*6)],tiltSpeed:0.1+Math.random()*0.2,angle:0}));
-  let frame,done=false;
-  function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);pieces.forEach(p=>{p.angle+=p.tiltSpeed;p.y+=p.d;p.x+=Math.sin(p.angle)*1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r/2,Math.sin(p.angle)*12,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();});if(!done)frame=requestAnimationFrame(draw);}
-  draw();setTimeout(()=>{done=true;cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height);},3500);
-}
-
-(function(){
-  const sheep=document.getElementById('bouncy-sheep');
-  let x=Math.random()*(window.innerWidth-50),y=Math.random()*(window.innerHeight-50);
-  let vx=(0.6+Math.random()*0.5)*(Math.random()<0.5?1:-1),vy=(0.5+Math.random()*0.4)*(Math.random()<0.5?1:-1);
-  function animate(){
-    x+=vx;y+=vy;
-    if(x<=0){x=0;vx=Math.abs(vx);}if(x>=window.innerWidth-40){x=window.innerWidth-40;vx=-Math.abs(vx);}
-    if(y<=0){y=0;vy=Math.abs(vy);}if(y>=window.innerHeight-40){y=window.innerHeight-40;vy=-Math.abs(vy);}
-    sheep.style.transform=vx>0?'scaleX(1)':'scaleX(-1)';sheep.style.left=x+'px';sheep.style.top=y+'px';
-    requestAnimationFrame(animate);
-  }
-  sheep.style.left=x+'px';sheep.style.top=y+'px';animate();
-})();
-
-(function(){
-  const wrap=document.getElementById('wheat-bucket-wrap'),badge=document.getElementById('wheat-badge');
-  let wheatCount=100,sheepSize=28,exploded=false;
-  function updateBadge(){badge.textContent=wheatCount;badge.style.background=wheatCount>0?'#d4a03c':'#6b5c42';}
-  
-  let feedInterval = null;
-const sheepEl = document.getElementById('bouncy-sheep');
-sheepEl.style.pointerEvents = 'auto';
-
-sheepEl.addEventListener('mouseenter', () => {
-  if(exploded) return;
-  feedInterval = setInterval(() => {
-    if(!exploded && wheatCount > 0) {
-      wheatCount--;
-      updateBadge();
-      sheepSize += 3;
-      sheepEl.style.fontSize = sheepSize + 'px';
-    } else {
-      clearInterval(feedInterval);
-    }
-  }, 100);
-});
-
-sheepEl.addEventListener('mouseleave', () => {
-  clearInterval(feedInterval);
-});
-
-  wrap.addEventListener('click',e=>{
-    if(wheatCount<=0){wrap.style.transform='translateX(-5px)';setTimeout(()=>wrap.style.transform='translateX(5px)',80);setTimeout(()=>wrap.style.transform='scale(1)',160);return;}
-    if(exploded)return;
-    spawnWheat(e.clientX,e.clientY);
-  });
- 
-  function spawnWheat(sx,sy){
-    wheatCount--;updateBadge();
-    const w=document.createElement('div');w.textContent='🌾';
-    Object.assign(w.style,{position:'fixed',left:sx-16+'px',top:sy-16+'px',fontSize:'26px',cursor:'grabbing',zIndex:'300',userSelect:'none',pointerEvents:'auto',filter:'drop-shadow(0 2px 8px rgba(212,160,60,0.8))'});
-    document.body.appendChild(w);let eaten=false;
-    function mv(cx,cy){w.style.left=cx-16+'px';w.style.top=cy-16+'px';if(!eaten)check(cx,cy,w,()=>{eaten=true;});}
-    function rel(){document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);if(!eaten&&document.body.contains(w)){w.style.transition='top 0.4s ease-in,opacity 0.4s';w.style.top=(parseFloat(w.style.top)+80)+'px';w.style.opacity='0';setTimeout(()=>{if(document.body.contains(w))w.remove();wheatCount++;updateBadge();},420);}}
-    function mm(e){mv(e.clientX,e.clientY);}function mu(){rel();}
-    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
-    function tm(e){mv(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();}
-    function te(){w.removeEventListener('touchmove',tm);w.removeEventListener('touchend',te);if(!eaten&&document.body.contains(w)){w.style.transition='top 0.4s ease-in,opacity 0.4s';w.style.top=(parseFloat(w.style.top)+80)+'px';w.style.opacity='0';setTimeout(()=>{if(document.body.contains(w))w.remove();wheatCount++;updateBadge();},420);}}
-    w.addEventListener('touchmove',tm,{passive:false});w.addEventListener('touchend',te);
-  }
-  function check(mx,my,we,onEat){
-    const sheep=document.getElementById('bouncy-sheep');if(!sheep||exploded)return;
-    const sr=sheep.getBoundingClientRect(),dist=Math.hypot(mx-(sr.left+sr.width/2),my-(sr.top+sr.height/2));
-    if(dist<Math.max(52,sr.width/2)){
-      onEat();we.remove();
-      sheepSize+=12;
-      sheep.style.transition='font-size 0.45s cubic-bezier(0.34,1.56,0.64,1)';
-      sheep.style.fontSize=sheepSize+'px';
-      sheep.style.filter='drop-shadow(0 0 20px #d4a03c) drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
-      setTimeout(()=>{if(!exploded)sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';},500);
-      chonk(mx,my);
-      setTimeout(()=>{
-        const vmin=Math.min(window.innerWidth,window.innerHeight);
-        if(sheepSize>=vmin*0.75)explodeSheep();
-      },500);
-    }
-  }
-  function explodeSheep(){
-    exploded=true;
-    const sheep=document.getElementById('bouncy-sheep');if(!sheep)return;
-    const sr=sheep.getBoundingClientRect();
-    const cx=sr.left+sr.width/2,cy=sr.top+sr.height/2;
-    const flash=document.createElement('div');
-    Object.assign(flash.style,{position:'fixed',inset:'0',background:'rgba(255,220,80,0.7)',zIndex:'9000',pointerEvents:'none',transition:'opacity 0.5s'});
-    document.body.appendChild(flash);
-    requestAnimationFrame(()=>{flash.style.opacity='0';});
-    setTimeout(()=>flash.remove(),550);
-    const blastEmojis=['🐑','🌾','💥','✨','🌟','💛','🎉','😱','🍖','🥩'];
-    for(let i=0;i<50;i++){
-      setTimeout(()=>{
-        const p=document.createElement('div');
-        p.textContent=blastEmojis[Math.floor(Math.random()*blastEmojis.length)];
-        const angle=Math.random()*Math.PI*2;
-        const dist=120+Math.random()*Math.max(window.innerWidth,window.innerHeight)*0.7;
-        const dur=0.8+Math.random()*0.8;
-        Object.assign(p.style,{position:'fixed',left:cx+'px',top:cy+'px',fontSize:(20+Math.random()*40)+'px',pointerEvents:'none',zIndex:'9001',transition:`left ${dur}s cubic-bezier(0.1,0.8,0.3,1), top ${dur}s cubic-bezier(0.1,0.8,0.3,1), opacity ${dur}s ease-in, transform ${dur}s ease-out`,transform:'scale(1)'});
-        document.body.appendChild(p);
-        requestAnimationFrame(()=>{p.style.left=(cx+Math.cos(angle)*dist)+'px';p.style.top=(cy+Math.sin(angle)*dist)+'px';p.style.opacity='0';p.style.transform=`scale(0.2) rotate(${Math.random()*720-360}deg)`;});
-        setTimeout(()=>p.remove(),dur*1000+100);
-      },i*18);
-    }
-    sheep.style.transition='opacity 0.15s, transform 0.15s';
-    sheep.style.opacity='0';
-    sheep.style.transform='scale(2)';
-    const boom=document.createElement('div');
-    boom.textContent='💥 U FOOL 💥';
-    Object.assign(boom.style,{position:'fixed',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale(0.5)',fontSize:'clamp(40px,10vw,90px)',fontWeight:'900',color:'#f0c96a',fontFamily:"'Playfair Display',serif",pointerEvents:'none',zIndex:'9002',textShadow:'0 0 40px #d4a03c, 0 4px 12px rgba(0,0,0,0.8)',transition:'transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.5s 0.6s'});
-    document.body.appendChild(boom);
-    requestAnimationFrame(()=>{boom.style.transform='translate(-50%,-50%) scale(1)';});
-    setTimeout(()=>{boom.style.opacity='0';},650);
-    setTimeout(()=>boom.remove(),1200);
-    setTimeout(()=>{
-      sheepSize=28;exploded=false;
-      sheep.style.transition='font-size 0.6s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s, transform 0.4s';
-      sheep.style.fontSize='28px';sheep.style.opacity='1';sheep.style.transform='';
-      sheep.style.filter='drop-shadow(0 2px 4px rgba(0,0,0,0.4))';
-      wheatCount=5;updateBadge();
-    },2500);
-  }
-  function chonk(x,y){
-    const msgs=['chonk','CHONK','chonk!!','nomnomnom'];
-    const emojis=['😋'];
-    const count=8+Math.floor(Math.random()*6);
-    for(let i=0;i<count;i++){
-      setTimeout(()=>{
-        const pop=document.createElement('div');
-        const isEmoji=Math.random()<0.5;
-        pop.textContent=isEmoji?emojis[Math.floor(Math.random()*emojis.length)]:'🐑 '+msgs[Math.floor(Math.random()*msgs.length)];
-        const angle=Math.random()*Math.PI*2;
-        const dist=40+Math.random()*80;
-        const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
-        const size=isEmoji?(18+Math.random()*18)+'px':(11+Math.random()*6)+'px';
-        Object.assign(pop.style,{position:'fixed',left:x+'px',top:y+'px',fontSize:size,fontWeight:'800',color:'#f0c96a',fontFamily:"'DM Sans',sans-serif",pointerEvents:'none',zIndex:'400',textShadow:'0 1px 6px rgba(0,0,0,0.8)',letterSpacing:'0.04em',transition:`left ${0.6+Math.random()*0.5}s ease-out, top ${0.6+Math.random()*0.5}s ease-out, opacity ${0.5+Math.random()*0.4}s ease-out`});
-        document.body.appendChild(pop);
-        requestAnimationFrame(()=>{pop.style.left=(x+dx)+'px';pop.style.top=(y+dy)+'px';pop.style.opacity='0';});
-        setTimeout(()=>pop.remove(),1200);
-      },i*40);
-    }
-  }
-  setInterval(()=>{if(wheatCount<100&&!exploded){wheatCount++;updateBadge();}},18000);
-})();
-
- // ===================== SEAPLANE =====================
-(function(){
-  const plane=document.createElement('div');
-  plane.textContent='✈️';
-  let x=Math.random()*window.innerWidth, y=80+Math.random()*200;
-  let vx=0.8+Math.random()*0.6, vy=0;
-  let time=0;
-  Object.assign(plane.style,{
-    position:'fixed', fontSize:'22px', zIndex:'6',
-    pointerEvents:'auto', opacity:'0.6', cursor:'pointer',
-    filter:'drop-shadow(0 2px 6px rgba(0,0,0,0.4))',
-    left:x+'px', top:y+'px',
-    transition:'none',
-  });
-  document.body.appendChild(plane);
-  plane.addEventListener('click',()=>window.open('https://www.google.com/search?sca_esv=4ae20d8bd47daad1&sxsrf=ANbL-n6zgc1H8-assM_Es2tmq1D77vwQjA:1773758726064&udm=2&fbs=ADc_l-aN0CWEZBOHjofHoaMMDiKpaEWjvZ2Py1XXV8d8KvlI3o6iwGk6Iv1tRbZIBNIVs-5-bUj3iBl-UxHsANYwOkWWQqZAJJdwuRaSoLHfELMHARurXwtwWmcdG4V-LDFDd8ecoEtHpZSRelVfCRq2UKwcWKG3jZWtDKY1abjUi6atsGFRNpwlmGKAQF9AXbF8wg8fYd5JIFkWAi8Mz75HFguCKRmBxQ&q=babadook&sa=X&ved=2ahUKEwij7aKWlqeTAxVlwvACHfSXIIMQtKgLegQIFRAB&biw=1698&bih=1019&dpr=2#sv=CAMSVhoyKhBlLXJDS1FSOVhTMGhwN00yDnRyQ0tRUjlYUzBocDdNOg50ckNLUVI5WFMwaHA3TTIgBCocCgZtb3NhaWMSEGUtdHJDS1FSOVhTMGhwN00YADABGAcgmOuwtQQwAkoIEAIYAiACKAI','_blank'));
-  (function animate(){
-    time+=0.012;
-    x+=vx;
-    y+=Math.sin(time)*0.6; // gentle wave up/down
-    if(x>window.innerWidth+40){
-      x=-40;
-      y=60+Math.random()*220;
-      vx=0.8+Math.random()*0.6;
-      time=0;
-    }
-    plane.style.transform=vx>0?'scaleX(1)':'scaleX(-1)';
-    plane.style.left=x+'px';
-    plane.style.top=y+'px';
-    requestAnimationFrame(animate);
-  })();
-})();
-
-// ===================== FLOATING ORE =====================
-(function(){
-  const oreEmojis=['🪨','⛏️','🔩'];
-  for(let i=0;i<8;i++){
-    const ore=document.createElement('div');
-    ore.textContent='🪨';
-    const size=10+Math.random()*8;
-    let x=Math.random()*window.innerWidth, y=Math.random()*window.innerHeight;
-    let vx=(0.15+Math.random()*0.25)*(Math.random()<0.5?1:-1);
-    let vy=(0.1+Math.random()*0.2)*(Math.random()<0.5?1:-1);
-    Object.assign(ore.style,{
-      position:'fixed', fontSize:size+'px', zIndex:'5',
-      pointerEvents:'none', opacity:'0.35',
-      filter:'grayscale(0.3) drop-shadow(0 1px 3px rgba(0,0,0,0.5))',
-      left:x+'px', top:y+'px', transition:'none',
-    });
-    document.body.appendChild(ore);
-    (function animate(){
-      x+=vx; y+=vy;
-      if(x<=0||x>=window.innerWidth-size){vx*=-1;}
-      if(y<=0||y>=window.innerHeight-size){vy*=-1;}
-      ore.style.left=x+'px'; ore.style.top=y+'px';
-      requestAnimationFrame(animate);
-    })();
-  }
-})();
-
-
- 
+// ===================== INIT =====================
+document.getElementById('game-date').value = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+loadGames();
 </script>
 </body>
 </html>
