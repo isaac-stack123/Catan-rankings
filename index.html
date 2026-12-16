@@ -716,8 +716,8 @@ function showSeasonAlert(){
   (function type(){if(i<=chars.length){el.textContent=chars.slice(0,i).join('');i++;setTimeout(type,55+Math.random()*50);}else setTimeout(explodeSeasonAlert,900);})();
 }
 const BOOM_GIF='Explode%20Blow%20Up%20GIF.gif',BOOM_GIF_MS=1140;let boomBlob=null;
-// Optional follow-up clip; set NUKE_GIF_MS to the GIF's full length once nuke.gif is added
-const NUKE_GIF='nuke.gif',NUKE_GIF_MS=4000;let nukeBlob=null;
+// Trinity test footage (U.S. Department of Energy, public domain); NUKE_GIF_MS is the GIF's full length
+const NUKE_GIF='nuke.gif',NUKE_GIF_MS=9900;let nukeBlob=null;
 function explodeSeasonAlert(){
   const box=document.getElementById('season-alert'),card=box.querySelector('.sa-box');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){box.hidden=true;return;}
